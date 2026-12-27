@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "texturestyles",
+  "version": "${version}",
+  "name": "Lunar styles",
+  "description": "Change textures, sounds and cosmetics in an in-game menu. By sengx & zynkk_.",
+  "license": "MIT",
+  "icon": "assets/texturestyles/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.texturestyles.TextureStyles"] },
+  "mixins": ["texturestyles.mixins.json"],
+  "accessWidener": "texturestyles.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

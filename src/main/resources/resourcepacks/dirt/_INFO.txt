@@ -1,0 +1,6 @@
+Lege hier Packs fuer "dirt" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/block/dirt.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

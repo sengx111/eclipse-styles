@@ -1,0 +1,6 @@
+Lege hier Packs fuer "armor_bar" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/gui/sprites/hud/armor_full.png
+  textures/gui/sprites/hud/armor_half.png
+  textures/gui/sprites/hud/armor_empty.png

@@ -1,0 +1,11 @@
+Lege hier Packs fuer "crossbow" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/crossbow_standby.png
+  textures/item/crossbow_pulling_0.png
+  textures/item/crossbow_pulling_1.png
+  textures/item/crossbow_pulling_2.png
+  textures/item/crossbow_arrow.png
+  textures/item/crossbow_firework.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

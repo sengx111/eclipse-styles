@@ -1,0 +1,9 @@
+Lege hier Packs fuer "potions" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/splash_potion.png
+  textures/item/potion.png
+  textures/item/lingering_potion.png
+  textures/item/potion_overlay.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

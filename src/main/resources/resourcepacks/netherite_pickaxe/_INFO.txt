@@ -1,0 +1,6 @@
+Lege hier Packs fuer "netherite_pickaxe" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/netherite_pickaxe.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

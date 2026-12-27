@@ -1,0 +1,7 @@
+Lege hier Packs fuer "deepslate" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/block/deepslate_top.png
+  textures/block/deepslate.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

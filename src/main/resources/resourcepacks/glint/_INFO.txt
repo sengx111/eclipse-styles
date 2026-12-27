@@ -1,0 +1,5 @@
+Lege hier Packs fuer "glint" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/misc/enchanted_glint_item.png
+  textures/misc/enchanted_glint_armor.png

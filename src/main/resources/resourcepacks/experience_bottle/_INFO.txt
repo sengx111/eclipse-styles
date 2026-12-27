@@ -1,0 +1,6 @@
+Lege hier Packs fuer "experience_bottle" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/experience_bottle.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

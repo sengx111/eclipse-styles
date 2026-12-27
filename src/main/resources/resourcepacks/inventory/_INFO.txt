@@ -1,0 +1,7 @@
+Lege hier Packs fuer "inventory" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/gui/container/inventory.png
+  textures/gui/container/generic_54.png
+  textures/gui/container/shulker_box.png
+  textures/gui/container/crafting_table.png

@@ -1,0 +1,6 @@
+Lege hier Packs fuer "golden_apple" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/golden_apple.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

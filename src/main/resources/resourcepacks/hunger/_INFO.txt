@@ -1,0 +1,9 @@
+Lege hier Packs fuer "hunger" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/gui/sprites/hud/food_full.png
+  textures/gui/sprites/hud/food_half.png
+  textures/gui/sprites/hud/food_empty.png
+  textures/gui/sprites/hud/food_full_hunger.png
+  textures/gui/sprites/hud/food_half_hunger.png
+  textures/gui/sprites/hud/food_empty_hunger.png

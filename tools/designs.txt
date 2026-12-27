@@ -1,0 +1,87 @@
+# id|English|German|symbol|second symbol|sky|moon|ground|place of the symbol|dark|light|line|glow|halo
+fox|Fox Moon|Fuchsmond|fox|dot|embers|full|forest|in|1A0903|6A2C10|FFDCB8|FF8A3C|ring
+owl|Night Owl|Nachteule|owl|star|plain|full|forest|in|0A0A1C|2C2C5C|E8E4FF|8C84FF|double
+cat|Midnight Cat|Mitternachtskatze|cat|paw|plain|full|city|stand|0C0818|30204C|FFE9A8|FFC24C|beads
+stag|Spirit Stag|Geisterhirsch|deer|dot|aurora|full|forest|in|021410|0C4038|CFFFE8|3CF0B0|petals
+raven|Raven Moon|Rabenmond|raven|feather|plain|full|mountains|in|060608|24262E|D8DCE8|8A94B4|broken
+butterfly|Moon Butterfly|Mondfalter|butterfly|dot|nebula|crescent|reeds|low|100420|3C1C78|E4D0FF|9C6CFF|petals
+moth|Luna Moth|Mondmotte|moth|crescent|plain|ring|reeds|main|06140A|1E4A2C|DCFFC8|8CF07C|wave
+koi|Moon Koi|Mond-Koi|koi|dot|plain|full|waves|in|04122A|10406C|FFE8DC|FF7C54|wave
+whale|Sky Whale|Himmelswal|whale|star|nebula|crescent|clouds|low|04102C|14407C|D4ECFF|5CB4FF|wave
+swan|Swan Lake|Schwanensee|swan|feather|plain|full|lake|low|0A1026|34487C|FFFFFF|B4CCFF|petals
+serpent|Lunar Serpent|Mondschlange|snake|gem|runes|ring|none|main|03120C|0C3C28|B8FFD0|2CE07C|wave
+dragon|Moon Dragon|Monddrache|dragon|gem|embers|full|mountains|in|140408|501018|FFD49C|FF5C2C|spikes
+spider|Spider Moon|Spinnenmond|spider|dot|web|full|none|in|08080C|2A2634|E4DCF4|A47CFF|spikes
+jelly|Jellyfish Moon|Quallenmond|jelly|dot|bubbles|crescent|waves|low|030A28|183478|C8F0FF|50D0FF|wave
+turtle|World Turtle|Weltschildkröte|turtle|dot|vortex|none|waves|main|03141A|0E4A50|D0FFF0|3CE0C0|beads
+phoenix|Moon Phoenix|Mondphönix|phoenix|feather|embers|ring|none|main|1C0602|6C1C08|FFE09C|FF7A1E|crown
+vampire|Vampire Moon|Vampirmond|bat|drop|plain|full|castle|in|0E0208|480A28|FFC4D4|FF2C64|spikes
+skull|Skull Moon|Totenkopfmond|skull|dot|rays|ring|none|main|070809|26292C|F0F4EC|A8C4A4|broken
+rose|Midnight Rose|Mitternachtsrose|rose|drop|petals|crescent|none|low|14020A|540C24|FFC8D4|FF3C68|petals
+lotus|Moon Lotus|Mondlotus|lotus|drop|bubbles|full|lake|low|120824|46246C|FFD8F4|FF8CDC|petals
+shroom|Glowshroom|Leuchtpilz|mushroom|dot|bubbles|crescent|reeds|low|04101C|143C54|C4FFF4|34F0DC|beads
+harvest|Harvest Moon|Erntemond|maple|dot|petals|big|forest|low|1C0A02|6C300A|FFE0A4|FF9C2C|petals
+clover|Lucky Moon|Glücksmond|clover|dot|plain|full|reeds|in|031204|14481C|DCFFC4|64E04C|petals
+moonflower|Moonflower|Mondblume|moonflower|leafpair|petals|none|reeds|main|0C0C2A|343C84|FFFFFF|A8B4FF|petals
+desert|Desert Moon|Wüstenmond|cactus|dot|plain|crescent|dunes|stand|180A1C|7C3C3C|FFE4B8|FFA45C|ring
+pharaoh|Pharaoh Moon|Pharaonenmond|ankh|eye|rays|crescent|pyramids|low|120C02|54400C|FFE89C|FFC02C|spikes
+shrine|Shrine Moon|Schreinmond|torii|dot|petals|big|lake|stand|1A0408|6C1420|FFD8CC|FF4C3C|double
+lantern|Lantern Festival|Laternenfest|lantern|dot|embers|ring|city|main|140810|4C1C30|FFE0A0|FF9A3C|beads
+bamboo|Bamboo Moon|Bambusmond|bamboo|leafpair|plain|full|lake|in|04140C|185038|E0FFD4|78E48C|broken
+witch|Witching Hour|Hexenstunde|hat|star|plain|full|castle|in|0C0416|3C1460|F0CCFF|B44CFF|wave
+pumpkin|Pumpkin Moon|Kürbismond|pumpkin|bat|embers|full|forest|low|140802|4C2008|FFD09C|FF8414|spikes
+ghost|Ghost Moon|Geistermond|ghost|dot|clouds|ring|forest|main|080C12|2C3A4C|F4FCFF|B0DCFF|broken
+winter|Winter Night|Winternacht|pine|dot|snow|full|forest|in|081626|2C5478|FFFFFF|A4D8FF|crown
+candy|Cotton Candy|Zuckerwatte|cloud|heart|clouds|crescent|clouds|low|5C2C6C|C478B4|FFF0FC|FFA8E4|petals
+love|Love Moon|Liebesmond|heart|dot|petals|ring|none|main|240414|84204C|FFDCE8|FF5C94|petals
+king|Moon King|Mondkönig|crown|gem|rays|crescent|none|low|10061C|40186C|FFE49C|FFC43C|crown
+guard|Moon Guard|Mondwächter|shield|blade|runes|none|mountains|main|070C16|243450|E8F0FF|7CA4E8|double
+blade|Moon Blade|Mondklinge|blade|star|rays|ring|none|main|08080C|2C3038|F4F8FF|A8C8F0|spikes
+anchor|Anchor Moon|Ankermond|anchor|dot|plain|crescent|waves|low|020C1C|10345C|E4F4FF|4CA8FF|double
+crystal|Moon Crystal|Mondkristall|crystal|gem|plain|full|crystals|in|0E0420|401C74|F0D4FF|C064FF|crown
+diamond|Diamond Moon|Diamantmond|gem|star|rays|ring|none|main|04161C|14505C|E4FFFF|54E8F0|beads
+emerald|Emerald Moon|Smaragdmond|hexgem|gem|plain|ring|crystals|main|02140A|0A4C28|CCFFDC|2CE878|beads
+ruby|Ruby Moon|Rubinmond|gem|drop|plain|crescent|crystals|low|180208|64081C|FFC8CC|FF2C4C|crown
+amethyst|Amethyst Moon|Amethystmond|hexgem|crystal|nebula|crescent|crystals|low|0E0424|44208C|E8D4FF|A05CFF|crown
+seer|All-Seeing Moon|Allsehender Mond|eye|star|runes|none|none|main|0A0616|2C1C54|FFE8B0|E0B44C|double
+key|Moon Key|Mondschlüssel|key|dot|runes|crescent|none|low|0C0A06|3C3018|FFECB4|E4B450|broken
+time|Moon Time|Mondzeit|hourglass|dot|trails|none|dunes|main|100A08|483020|FFE8C4|F0B46C|double
+north|North Star|Polarstern|compass|star|trails|none|mountains|main|040A1C|183064|F4F8FF|84B4FF|spikes
+landing|Moon Landing|Mondlandung|rocket|star|plain|crescent|craters|low|04050A|1C2030|F4F4F8|FF7C5C|orbit
+astronaut|Astronaut|Astronaut|helmet|star|nebula|none|craters|main|04040C|1C1C40|FFFFFF|7CB8FF|orbit
+ufo|UFO Moon|UFO-Mond|ufo|dot|plain|full|forest|in|030C08|103C28|D4FFD0|5CFF7C|beads
+satellite|Satellite|Satellit|satellite|dot|trails|big|none|low|04060E|182440|E8F0FF|7C9CE0|orbit
+comet|Comet Moon|Kometenmond|comet|star|meteors|none|mountains|main|04081C|143070|E8F8FF|4CBCFF|orbit
+meteor|Meteor Shower|Meteorschauer|star|comet|meteors|full|mountains|none|0C041C|3C1858|FFE4CC|FF9C64|broken
+galaxy|Galaxy Moon|Galaxiemond|galaxy|star|vortex|none|none|main|060418|24186C|E8E0FF|7C6CFF|orbit
+void|Black Hole|Schwarzes Loch|eclipse|dot|vortex|eclipse|none|none|020204|180C1C|FFD8A8|FF7C24|double
+nova|Supernova|Supernova|sun|star|rays|ring|none|main|100418|501850|FFECD0|FF6CB0|spikes
+rings|Ringed Moon|Ringmond|ringplanet|star|nebula|none|craters|main|0C0814|3C2C50|FFE4C0|E8A878|double
+trails|Star Trails|Sternenspuren|crescent|dot|trails|crescent|forest|none|020818|0C2850|DCECFF|6CA8F8|double
+stars|Constellation|Sternbild|stars|star|plain|crescent|mountains|low|030614|142048|F0F4FF|9CB0FF|beads
+sunmoon|Sun and Moon|Sonne und Mond|sun|crescent|rays|none|clouds|main|0C0C24|40306C|FFE8A8|FFB43C|spikes
+twin|Twin Moons|Zwillingsmonde|twin|dot|nebula|twin|lake|none|08061C|2C2464|E8E4FF|9C8CFF|double
+triple|Triple Moon|Dreifachmond|triple|star|runes|none|none|main|080814|282848|F4F4FF|B0B0F0|beads
+halfmoon|Half Moon|Halbmond|half|dot|plain|none|waves|main|060A10|243444|F4FAFF|94B4CC|crescent
+newmoon|New Moon|Neumond|hollow|dot|plain|none|none|main|020203|101014|D0D0DC|74748C|thin
+shatter|Shattered Moon|Zersplitterter Mond|crack|gem|rays|none|craters|main|080A10|283040|F0F6FF|80C0FF|broken
+pixel|Pixel Moon|Pixelmond|pixel|pixel|grid|none|city|main|04101C|10385C|CCFFF8|2CD8F0|broken
+neon|Neon Moon|Neonmond|hollow|prism|grid|none|city|main|0A0218|300A58|FF9CF0|FF2CD0|double
+retro|Retro Moon|Retromond|crescent|prism|sunset|none|gridfloor|none|14042C|58146C|FFD890|FF4CA0|double
+city|City Lights|Lichter der Stadt|city|dot|plain|full|city|none|060A18|1C2C54|FFECB0|FFC454|beads
+tide|High Tide|Flutmond|wave|drop|plain|big|waves|low|021424|0C4C70|DCFCFF|3CC8F0|wave
+storm|Storm Moon|Sturmmond|cloud|drop|rain|full|waves|low|080C12|2C3C4C|D8E8F4|7CA0BC|wave
+rain|Rainy Moon|Regenmond|umbrella|drop|rain|crescent|city|low|080A1A|28305C|DCE4FF|7C94F0|wave
+above|Above the Clouds|Über den Wolken|cloud|star|clouds|big|clouds|none|142850|5C88C4|FFFFFF|C4E0FF|wave
+lava|Lava Moon|Lavamond|volcano|flame|embers|full|lava|in|120200|4C0E02|FFD07C|FF5010|spikes
+ember|Ember Moon|Glutmond|flame|dot|embers|ring|none|main|140602|501804|FFE090|FF7010|spikes
+toxic|Toxic Moon|Giftmond|drip|skull|bubbles|none|none|main|060E02|244808|E4FF9C|94F01C|wave
+island|Floating Isles|Schwebende Inseln|island|dot|clouds|full|clouds|in|061C2C|24687C|E4FFF0|70E8C8|orbit
+castle|Moon Castle|Mondschloss|castle|crown|plain|big|mountains|stand|0A0A24|343874|F0ECFF|A4A0FF|crown
+beacon|Lighthouse|Leuchtturm|lighthouse|dot|plain|none|waves|main|040E1C|1C4060|FFF0C4|FFD05C|double
+peaks|Silver Peaks|Silbergipfel|peaks|pine|aurora|big|mountains|none|06101C|28445C|F0F8FF|A4C8E8|crown
+angel|Angel Moon|Engelsmond|wings|feather|rays|crescent|clouds|low|3C4460|98A4C8|FFFFFF|E8ECFF|double
+demon|Demon Moon|Dämonenmond|horns|flame|embers|eclipse|none|low|0C0000|400404|FFB09C|FF2010|spikes
+yinyang|Yin and Yang|Yin und Yang|yin|dot|clouds|none|lake|main|0A0A0A|3C3C40|FFFFFF|C0C0CC|ring
+sigil|Moon Sigil|Mondsiegel|sigil|gem|runes|none|mountains|main|02101A|0C3C54|C4F8FF|30D0F0|broken
+dream|Dreamcatcher|Traumfänger|dream|feather|plain|crescent|none|low|140C1C|4C3458|FFE4D4|F0A49C|beads

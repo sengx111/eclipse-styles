@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "texturestyles-test",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": { "fabric-client-gametest": ["dev.texturestyles.test.StylesTest"] }
+}

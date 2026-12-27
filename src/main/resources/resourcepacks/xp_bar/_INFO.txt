@@ -1,0 +1,5 @@
+Lege hier Packs fuer "xp_bar" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/gui/sprites/hud/experience_bar_progress.png
+  textures/gui/sprites/hud/experience_bar_background.png

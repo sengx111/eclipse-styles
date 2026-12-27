@@ -1,0 +1,13 @@
+Lege hier Packs fuer "respawn_anchor" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/block/respawn_anchor_top.png
+  textures/block/respawn_anchor_top_off.png
+  textures/block/respawn_anchor_side0.png
+  textures/block/respawn_anchor_side1.png
+  textures/block/respawn_anchor_side2.png
+  textures/block/respawn_anchor_side3.png
+  textures/block/respawn_anchor_side4.png
+  textures/block/respawn_anchor_bottom.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

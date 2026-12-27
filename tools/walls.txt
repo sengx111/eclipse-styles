@@ -1,0 +1,13 @@
+# Backgrounds of the menu, same columns as designs.txt
+lunar|Lunar|Lunar|crescent|star|plain|crescent|none|none|050507|1C1D24|FFFFFF|C8D4FF|-
+nebula|Nebula|Nebel|crescent|star|nebula|crescent|none|none|0A0318|3C1370|F0C8FF|B04CFF|-
+aurora|Aurora|Polarlicht|crescent|star|aurora|none|mountains|none|020B14|07303A|C4FFE4|2BFFA4|-
+eclipse|Eclipse|Finsternis|eclipse|star|plain|eclipse|mountains|none|060304|1E0E06|FFC25A|FF7A1A|-
+ocean|Moon Ocean|Mondmeer|crescent|star|plain|full|waves|none|020818|0D2C66|A8E4FF|2F9BFF|-
+sakura|Sakura|Kirschblüten|crescent|star|petals|big|lake|none|1C0A1C|5A2448|FFD6E4|FF86B4|-
+forest|Night Forest|Nachtwald|crescent|star|trails|full|forest|none|020C10|0F3A40|C8FFF4|5CE0D0|-
+city|City Lights|Lichter der Stadt|city|dot|plain|full|city|none|060A18|1C2C54|FFECB0|FFC454|-
+galaxy|Galaxy|Galaxie|galaxy|star|vortex|none|none|main|060418|24186C|E8E0FF|7C6CFF|-
+retro|Retro|Retro|crescent|star|sunset|none|gridfloor|none|14042C|58146C|FFD890|FF4CA0|-
+crystal|Crystals|Kristalle|crystal|gem|plain|crescent|crystals|none|0E0420|401C74|F0D4FF|C064FF|-
+moon|On the Moon|Auf dem Mond|crescent|star|plain|none|craters|none|020308|10141F|D6E6FF|4C9CFF|-

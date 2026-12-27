@@ -1,0 +1,6 @@
+Lege hier Packs fuer "diamond_sword" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/diamond_sword.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

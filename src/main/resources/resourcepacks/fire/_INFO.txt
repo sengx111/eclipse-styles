@@ -1,0 +1,5 @@
+Lege hier Packs fuer "fire" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/block/fire_0.png
+  textures/block/fire_1.png

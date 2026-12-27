@@ -1,0 +1,15 @@
+accessWidener v2 named
+accessible class net/minecraft/client/resources/model/AtlasManager$AtlasEntry
+accessible class net/minecraft/client/resources/model/AtlasManager$PendingStitch
+accessible method net/minecraft/client/resources/model/AtlasManager$PendingStitch <init> (Lnet/minecraft/client/resources/model/AtlasManager$AtlasEntry;Ljava/util/concurrent/CompletableFuture;)V
+accessible method net/minecraft/client/resources/model/AtlasManager$PendingStitchResults <init> (Ljava/util/List;Ljava/util/Map;Ljava/util/concurrent/CompletableFuture;)V
+accessible method net/minecraft/client/resources/model/AtlasManager$AtlasEntry scheduleLoad (Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/concurrent/Executor;I)Ljava/util/concurrent/CompletableFuture;
+accessible field net/minecraft/client/resources/model/AtlasManager atlasById Ljava/util/Map;
+accessible field net/minecraft/client/resources/model/AtlasManager materialLookup Ljava/util/Map;
+accessible field net/minecraft/client/resources/model/AtlasManager maxMipmapLevels I
+accessible field net/minecraft/client/renderer/texture/TextureAtlas width I
+accessible field net/minecraft/client/renderer/texture/TextureAtlas height I
+accessible field net/minecraft/client/renderer/texture/TextureAtlas maxMipLevel I
+accessible field net/minecraft/client/renderer/texture/TextureAtlas texturesByName Ljava/util/Map;
+accessible field net/minecraft/client/renderer/texture/TextureAtlas missingSprite Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+accessible field net/minecraft/server/packs/resources/ReloadableResourceManager resources Lnet/minecraft/server/packs/resources/CloseableResourceManager;

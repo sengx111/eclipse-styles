@@ -1,0 +1,6 @@
+Lege hier Packs fuer "obsidian" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/block/obsidian.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

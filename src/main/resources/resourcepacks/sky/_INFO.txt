@@ -1,0 +1,4 @@
+Lege hier Packs fuer "sky" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  optifine/sky/world0/*.png  (Seitenverhaeltnis 3:2, mindestens 384 Pixel breit)

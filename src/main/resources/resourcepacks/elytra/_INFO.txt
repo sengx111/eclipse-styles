@@ -1,0 +1,8 @@
+Lege hier Packs fuer "elytra" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/elytra.png
+  textures/item/elytra_broken.png
+  textures/entity/equipment/wings/elytra.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

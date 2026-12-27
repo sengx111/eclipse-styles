@@ -1,0 +1,6 @@
+Lege hier Packs fuer "ender_pearl" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/ender_pearl.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

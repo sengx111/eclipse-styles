@@ -1,0 +1,6 @@
+Lege hier Packs fuer "netherite_axe" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/netherite_axe.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

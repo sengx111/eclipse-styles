@@ -1,0 +1,7 @@
+Lege hier Packs fuer "hotbar" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/gui/sprites/hud/hotbar.png
+  textures/gui/sprites/hud/hotbar_selection.png
+  textures/gui/sprites/hud/hotbar_offhand_left.png
+  textures/gui/sprites/hud/hotbar_offhand_right.png

@@ -1,0 +1,9 @@
+Lege hier Packs fuer "bow" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/bow.png
+  textures/item/bow_pulling_0.png
+  textures/item/bow_pulling_1.png
+  textures/item/bow_pulling_2.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

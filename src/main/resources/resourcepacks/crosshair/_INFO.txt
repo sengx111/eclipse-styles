@@ -1,0 +1,4 @@
+Lege hier Packs fuer "crosshair" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/gui/sprites/hud/crosshair.png

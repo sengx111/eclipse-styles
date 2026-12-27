@@ -1,0 +1,5 @@
+Lege hier Packs fuer "fonts" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/font/ascii.png
+  textures/font/accented.png

@@ -1,0 +1,8 @@
+Lege hier Packs fuer "tnt" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/block/tnt_top.png
+  textures/block/tnt_side.png
+  textures/block/tnt_bottom.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

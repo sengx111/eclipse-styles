@@ -1,0 +1,6 @@
+Lege hier Packs fuer "glowstone" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/block/glowstone.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

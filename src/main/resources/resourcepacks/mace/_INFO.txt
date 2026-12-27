@@ -1,0 +1,6 @@
+Lege hier Packs fuer "mace" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/mace.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

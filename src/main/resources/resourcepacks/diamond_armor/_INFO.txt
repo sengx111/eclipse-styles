@@ -1,0 +1,11 @@
+Lege hier Packs fuer "diamond_armor" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/diamond_chestplate.png
+  textures/item/diamond_helmet.png
+  textures/item/diamond_leggings.png
+  textures/item/diamond_boots.png
+  textures/entity/equipment/humanoid/diamond.png
+  textures/entity/equipment/humanoid_leggings/diamond.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

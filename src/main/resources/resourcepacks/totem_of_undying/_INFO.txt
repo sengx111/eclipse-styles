@@ -1,0 +1,6 @@
+Lege hier Packs fuer "totem_of_undying" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/item/totem_of_undying.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

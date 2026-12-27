@@ -1,0 +1,14 @@
+Lunar styles - eigene Packs in der Mod
+
+Jede Textur hat hier einen eigenen Ordner, zum Beispiel end_crystal, respawn_anchor oder glowstone.
+In jeden Ordner kannst du legen:
+  - ein ganzes Resource Pack als .zip
+  - ein entpacktes Resource Pack (Ordner mit assets darin)
+  - einen Ordner nur mit den Bildern (und Models)
+  - ein einzelnes .png
+
+Aus jedem Pack wird nur das genommen, was zum Ordner gehoert. Soll ein Pack fuer Crystal und Anchor
+gelten, lege es in beide Ordner. Dateien, die mit _ anfangen, werden uebersprungen.
+
+Minecraft muss dabei geschlossen sein. Nach dem naechsten Start sind die Packs im Menue.
+Gib die Mod nur mit Packs weiter, deren Ersteller das erlauben.

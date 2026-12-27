@@ -1,0 +1,6 @@
+Lege hier Packs fuer "cobweb" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/block/cobweb.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

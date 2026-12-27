@@ -1,0 +1,27 @@
+Lege hier Packs fuer "hearts" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/gui/sprites/hud/heart/full.png
+  textures/gui/sprites/hud/heart/half.png
+  textures/gui/sprites/hud/heart/container.png
+  textures/gui/sprites/hud/heart/full_blinking.png
+  textures/gui/sprites/hud/heart/half_blinking.png
+  textures/gui/sprites/hud/heart/container_blinking.png
+  textures/gui/sprites/hud/heart/absorbing_full.png
+  textures/gui/sprites/hud/heart/absorbing_half.png
+  textures/gui/sprites/hud/heart/absorbing_full_blinking.png
+  textures/gui/sprites/hud/heart/absorbing_half_blinking.png
+  textures/gui/sprites/hud/heart/hardcore_full.png
+  textures/gui/sprites/hud/heart/hardcore_half.png
+  textures/gui/sprites/hud/heart/hardcore_full_blinking.png
+  textures/gui/sprites/hud/heart/hardcore_half_blinking.png
+  textures/gui/sprites/hud/heart/container_hardcore.png
+  textures/gui/sprites/hud/heart/container_hardcore_blinking.png
+  textures/gui/sprites/hud/heart/poisoned_full.png
+  textures/gui/sprites/hud/heart/poisoned_half.png
+  textures/gui/sprites/hud/heart/poisoned_full_blinking.png
+  textures/gui/sprites/hud/heart/poisoned_half_blinking.png
+  textures/gui/sprites/hud/heart/withered_full.png
+  textures/gui/sprites/hud/heart/withered_half.png
+  textures/gui/sprites/hud/heart/withered_full_blinking.png
+  textures/gui/sprites/hud/heart/withered_half_blinking.png
