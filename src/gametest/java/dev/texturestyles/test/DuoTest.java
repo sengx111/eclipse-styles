@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.level.GameType;
 
 /** Two real games that meet on one server. They talk about the next step through files. */
 final class DuoTest {
@@ -78,8 +77,9 @@ final class DuoTest {
 			var server = world.getServer();
 			server.runOnServer(s -> {
 				s.setUsesAuthentication(false);
-				if (!((net.minecraft.client.server.IntegratedServer) s).publishServer(GameType.CREATIVE, true, PORT)) throw new AssertionError("Failed: open to LAN");
+				if (!((net.minecraft.client.server.IntegratedServer) s).publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, true, PORT)) throw new AssertionError("Failed: open to LAN");
 			});
+			server.runCommand("defaultgamemode creative");
 			server.runCommand("setworldspawn 2000 -60 0");
 			server.runCommand("tp @a 0.5 -60 0.5");
 			ctx.waitTicks(200);

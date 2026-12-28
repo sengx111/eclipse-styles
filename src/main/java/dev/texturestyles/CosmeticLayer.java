@@ -38,7 +38,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
 			// Over the hat layer of the skin, or over a helmet.
 			float r = s.headEquipment.isEmpty() ? 4.72F : 5.25F;
 			float lean = Mth.clamp(s.capeLean * 0.5F + s.capeFlap * 0.6F, -6, 70), side = s.capeLean2, age = s.ageInTicks;
-			out.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(Cosmetics.texture(Cosmetics.Slot.BANDANA, band)), (p, v) -> bandana(new Brush(p, v, light, overlay), r, lean, side, age));
+			out.submitCustomGeometry(pose, RenderTypes.entityCutout(Cosmetics.texture(Cosmetics.Slot.BANDANA, band)), (p, v) -> bandana(new Brush(p, v, light, overlay), r, lean, side, age));
 		}
 		if (halo > 0) {
 			boolean corners = Cosmetics.square(worn);
@@ -47,10 +47,10 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
 			if (corners) pose.scale(0.92F, 1, 0.92F);
 			else {
 				// Straight when it lies on the head.
-				pose.mulPose(Axis.XP.rotationDegrees(-7 * down));
-				pose.mulPose(Axis.YP.rotationDegrees(s.ageInTicks * 1.3F % 360));
+				pose.rotateDegrees(Axis.XP, (-7 * down));
+				pose.rotateDegrees(Axis.YP, (s.ageInTicks * 1.3F % 360));
 			}
-			out.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(Cosmetics.texture(Cosmetics.Slot.HALO, halo)), (p, v) -> {
+			out.submitCustomGeometry(pose, RenderTypes.entityCutout(Cosmetics.texture(Cosmetics.Slot.HALO, halo)), (p, v) -> {
 				square = corners;
 				halo(new Brush(p, v, FULL_BRIGHT, overlay), Cosmetics.form(halo));
 			});
@@ -101,7 +101,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		float move = Math.min(1, s.walkAnimationSpeed), age = s.ageInTicks, z = (chest ? 3.1F : 2.4F) + (cape ? 1 : 0), x = cape ? 1.6F : 0.8F;
 		float flap = Mth.sin(age * 0.11F) * (6 + 7 * move), open = 26 + (s.isCrouching ? 14 : 0) + 10 * move + flap;
 		boolean near = s.distanceToCameraSq < 500;
-		out.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(Cosmetics.texture(Cosmetics.Slot.WINGS, design)), (p, v) -> {
+		out.submitCustomGeometry(pose, RenderTypes.entityCutout(Cosmetics.texture(Cosmetics.Slot.WINGS, design)), (p, v) -> {
 			Brush b = new Brush(p, v, light, OverlayTexture.NO_OVERLAY);
 			for (int side = 0; side < 2; side++) wing(b, side, x, z, (float) Math.toRadians(open), near ? edges(design, side) : new int[0]);
 		});

@@ -1,6 +1,7 @@
 package dev.texturestyles.mixin;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.Transparency;
 import dev.texturestyles.Recolor;
 import dev.texturestyles.StyledSprite;
 import dev.texturestyles.TextureSwapper;
@@ -29,6 +30,8 @@ public abstract class SpriteContentsMixin implements StyledSprite {
 	@Shadow NativeImage[] byMipLevel;
 	@Shadow @Final private MipmapStrategy mipmapStrategy;
 	@Shadow @Final private float alphaCutoffBias;
+	/** Decides whether models with this picture are drawn see-through. */
+	@Shadow @Final @Mutable private Transparency transparency;
 
 	@Unique private Recolor.Original texturestyles$original;
 	@Unique private int texturestyles$shape;
@@ -56,6 +59,7 @@ public abstract class SpriteContentsMixin implements StyledSprite {
 	private void texturestyles$write(int[] px) {
 		int w = originalImage.getWidth();
 		for (int i = 0; i < px.length; i++) originalImage.setPixel(i % w, i / w, px[i]);
+		transparency = originalImage.computeTransparency();
 	}
 
 	@Unique
@@ -66,7 +70,7 @@ public abstract class SpriteContentsMixin implements StyledSprite {
 	@Unique
 	private static int texturestyles$shapeOf(int[] pixels) {
 		int hash = 1;
-		for (int c : pixels) hash = hash * 31 + (c >>> 24 == 0 ? 0 : 1);
+		for (int c : pixels) hash = hash * 31 + (c >>> 24 == 0 ? 0 : c >>> 24 == 255 ? 1 : 2);
 		return hash;
 	}
 
@@ -86,7 +90,7 @@ public abstract class SpriteContentsMixin implements StyledSprite {
 		int levels = byMipLevel.length - 1;
 		if (levels == 0) return;
 		for (int i = 1; i <= levels; i++) byMipLevel[i].close();
-		byMipLevel = MipmapGenerator.generateMipLevels(name, new NativeImage[]{originalImage}, levels, mipmapStrategy, alphaCutoffBias);
+		byMipLevel = MipmapGenerator.generateMipLevels(name, new NativeImage[]{originalImage}, levels, mipmapStrategy, alphaCutoffBias, transparency);
 	}
 
 	@Override

@@ -136,10 +136,11 @@ public final class Sounds {
 		}
 
 		@Override
-		public WeighedSoundEvents resolve(SoundManager manager) {
+		public WeighedSoundEvents getOrResolve(SoundManager manager) {
 			sound = new Sound(TextureStyles.id(name), ConstantFloat.of(1), ConstantFloat.of(1), 1, Sound.Type.FILE, false, false, 16);
 			WeighedSoundEvents events = new WeighedSoundEvents(getIdentifier(), null);
 			events.addSound(sound);
+			soundEvent = events;
 			return events;
 		}
 	}

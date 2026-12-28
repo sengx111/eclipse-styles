@@ -49,6 +49,11 @@ public record Tex(Kind kind, Identifier id, String file, Zone zone, boolean extr
 		};
 	}
 
+	/** Where packs for Minecraft before 26.1 keep it. */
+	String oldPackPath() {
+		return kind == Kind.SHIELD ? packPath().replace("entity/shield/", "entity/") : packPath();
+	}
+
 	/** A picture with all letters. */
 	static Tex font(String name) {
 		return new Tex(Kind.FONT, Identifier.withDefaultNamespace("textures/font/" + name + ".png"), name + ".png", Zone.NONE);

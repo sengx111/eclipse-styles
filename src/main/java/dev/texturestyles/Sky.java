@@ -1,21 +1,22 @@
 package dev.texturestyles;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.texturestyles.Style.Effect;
 import dev.texturestyles.Style.Img;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
+import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -239,24 +240,20 @@ public final class Sky {
 	}
 
 	/** Draws the pictures. Returns false if the normal sky should be drawn. */
-	public static boolean render() {
+	public static boolean render(RenderPass pass) {
 		if (!active()) return false;
 		if (box == null) box = build();
-		RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+		RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 		GpuBuffer index = indices.getBuffer(36);
-		GpuTextureView color = Minecraft.getInstance().getMainRenderTarget().getColorTextureView();
-		GpuTextureView depth = Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
-		GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f());
-		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-			.createRenderPass(() -> "Eclipse Styles sky", color, OptionalInt.empty(), depth, OptionalDouble.empty())) {
-			pass.setPipeline(RenderPipelines.END_SKY);
-			RenderSystem.bindDefaultUniforms(pass);
-			pass.setUniform("DynamicTransforms", transform);
-			pass.bindTexture("Sampler0", texture.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-			pass.setVertexBuffer(0, box);
-			pass.setIndexBuffer(index, indices.type());
-			pass.drawIndexed(0, 0, 36, 1);
-		}
+
+		GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1, 1, 1, 1));
+		pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.END_SKY));
+		RenderSystem.bindDefaultUniforms(pass);
+		pass.setUniform("DynamicTransforms", transform);
+		pass.setUniform("Sampler0", texture.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+		pass.setVertexBuffer(0, box.slice());
+		pass.setIndexBuffer(index, indices.type());
+		pass.drawIndexed(36, 1, 0, 0, 0);
 		return true;
 	}
 
@@ -265,7 +262,7 @@ public final class Sky {
 		// Stay inside the tile, otherwise the neighbor shines through at the edges.
 		float e = 0.6F / (3 * FACE);
 		try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(24 * format.getVertexSize())) {
-			BufferBuilder b = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, format);
+			BufferBuilder b = new BufferBuilder(bytes, PrimitiveTopology.QUADS, format);
 			for (int t = 0; t < 6; t++) {
 				float u0 = t % 3 / 3F + e, u1 = t % 3 / 3F + 1 / 3F - e, v0 = t / 3 / 2F + e, v1 = t / 3 / 2F + 0.5F - e;
 				b.addVertex(TILES[t], -100, -100, -100).setUv(u0, v0).setColor(-1);

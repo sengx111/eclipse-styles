@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class SkyboxifyMixin {
 	@Inject(method = "renderSkyboxes", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
 	private static void texturestyles$ownSky(CallbackInfo ci) {
-		if (Sky.active() || net.minecraft.client.Minecraft.getInstance().getOverlay() != null) ci.cancel();
+		if (Sky.active() || net.minecraft.client.Minecraft.getInstance().gui.overlay() != null) ci.cancel();
 	}
 }

@@ -62,7 +62,7 @@ final class OrderTest {
 			try {
 				var m = StyleScreen.class.getDeclaredMethod("tab", int.class);
 				m.setAccessible(true);
-				return (int[]) m.invoke(mc.screen, i);
+				return (int[]) m.invoke(mc.gui.screen(), i);
 			} catch (ReflectiveOperationException e) {
 				throw new RuntimeException(e);
 			}
@@ -74,7 +74,7 @@ final class OrderTest {
 		for (boolean side : new boolean[]{false, true}) {
 			ctx.runOnClient(mc -> {
 				Config.sideTabs(side);
-				mc.setScreen(StyleScreen.forTarget(Target.of("obsidian")));
+				mc.gui.setScreen(StyleScreen.forTarget(Target.of("obsidian")));
 			});
 			ctx.waitTicks(10);
 			int before = -1;
@@ -98,7 +98,7 @@ final class OrderTest {
 					try {
 						var m = StyleScreen.class.getDeclaredMethod("tab", int.class);
 						m.setAccessible(true);
-						return (int[]) m.invoke(mc.screen, k);
+						return (int[]) m.invoke(mc.gui.screen(), k);
 					} catch (ReflectiveOperationException e) {
 						throw new RuntimeException(e);
 					}
@@ -107,7 +107,7 @@ final class OrderTest {
 				before = at[1] * 10000 + at[0];
 				ctx.getInput().setCursorPos((at[0] + 7) * 2, (at[1] + 7) * 2);
 				ctx.waitTick();
-				ctx.getInput().pressMouse(0);
+				ctx.getInput().pressMouse(1);
 				ctx.waitTick();
 				check(ctx.computeOnClient(mc -> {
 					try {
@@ -121,7 +121,7 @@ final class OrderTest {
 			}
 			if (side) {
 				// The wheel moves the list and does not change the tab.
-				ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of("end_crystal"))));
+				ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of("end_crystal"))));
 				ctx.waitTicks(5);
 				int[] a = place(1), b;
 				ctx.getInput().setCursorPos((a[0] + 30) * 2, (a[1] + 7) * 2);
@@ -135,26 +135,26 @@ final class OrderTest {
 				// A small window
 				ctx.getInput().resizeWindow(640, 480);
 				ctx.waitTicks(10);
-				ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of("glint"))));
+				ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of("glint"))));
 				ctx.waitTicks(20);
 				shot("c_side_small");
 				ctx.getInput().resizeWindow(854, 480);
 				ctx.waitTicks(10);
 			}
 			for (String id : List.of("end_crystal", "netherite_armor", "sky")) {
-				ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of(id))));
+				ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of(id))));
 				ctx.waitTicks(25);
 				shot("c_" + (side ? "side_" : "top_") + id);
 			}
 		}
-		ctx.runOnClient(mc -> mc.setScreen(new dev.texturestyles.SettingsScreen(dev.texturestyles.SettingsScreen.Page.DESIGN)));
+		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.texturestyles.SettingsScreen(dev.texturestyles.SettingsScreen.Page.DESIGN)));
 		ctx.waitTicks(5);
-		ctx.runOnClient(mc -> mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -20));
+		ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -20));
 		ctx.waitTicks(20);
 		shot("c_setting");
 		ctx.runOnClient(mc -> {
 			Config.sideTabs(false);
-			mc.setScreen(null);
+			mc.gui.setScreen(null);
 		});
 		ctx.waitTicks(5);
 	}
@@ -206,18 +206,18 @@ final class OrderTest {
 			Styles.reloadCustom();
 		});
 		// Clicking in the menu: never a loading screen, and the last click wins.
-		ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of("end_crystal"))));
+		ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of("end_crystal"))));
 		ctx.waitTicks(10);
 		pick("own/Sheet");
 		for (int i = 0; i < 8; i++) {
 			ctx.waitTick();
-			check(ctx.computeOnClient(mc -> mc.getOverlay() == null), "no loading screen in the menu");
+			check(ctx.computeOnClient(mc -> mc.gui.overlay() == null), "no loading screen in the menu");
 			shot("q" + i);
 		}
 		for (int i = 0; i < 24; i++) {
 			pick(List.of("own/Blue", "own/Sheet", "default").get(i % 3));
 			ctx.waitTicks(i % 5);
-			check(ctx.computeOnClient(mc -> mc.getOverlay() == null), "no loading screen while clicking fast");
+			check(ctx.computeOnClient(mc -> mc.gui.overlay() == null), "no loading screen while clicking fast");
 		}
 		pick("own/Sheet");
 		ready();
@@ -233,7 +233,7 @@ final class OrderTest {
 		choose("end_crystal", "own/Sheet");
 		check(model("item/end_crystal", "elements"), "unfolded crystal of a style gets the box model");
 		shot("b1_style_unfolded");
-		ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of("end_crystal"))));
+		ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of("end_crystal"))));
 		ctx.waitTicks(25);
 		shot("b2_menu");
 		choose("end_crystal", "default");
@@ -245,7 +245,7 @@ final class OrderTest {
 		for (int i = 0; i < 12; i++) {
 			ctx.runOnClient(mc -> mc.reloadResourcePacks());
 			ctx.waitTicks(5);
-			ctx.waitFor(mc -> mc.getOverlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
+			ctx.waitFor(mc -> mc.gui.overlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
 		}
 		ctx.runOnClient(mc -> mc.player.setXRot(-20));
 		ctx.waitTicks(20);
@@ -295,7 +295,7 @@ final class OrderTest {
 			try {
 				var m = StyleScreen.class.getDeclaredMethod("choose", Style.class);
 				m.setAccessible(true);
-				m.invoke(mc.screen, Styles.find(Target.of("end_crystal"), style));
+				m.invoke(mc.gui.screen(), Styles.find(Target.of("end_crystal"), style));
 			} catch (ReflectiveOperationException e) {
 				throw new RuntimeException(e);
 			}
@@ -309,15 +309,15 @@ final class OrderTest {
 			Config.of(t).style = style;
 			TextureSwapper.apply(t);
 		});
-		ctx.runOnClient(mc -> mc.setScreen(new StyleScreen()));
+		ctx.runOnClient(mc -> mc.gui.setScreen(new StyleScreen()));
 		ctx.waitTicks(3);
-		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+		ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
 		ready();
 	}
 
 	private void ready() {
 		ctx.waitTicks(5);
-		ctx.waitFor(mc -> mc.getOverlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
+		ctx.waitFor(mc -> mc.gui.overlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
 		ctx.waitTicks(15);
 	}
 

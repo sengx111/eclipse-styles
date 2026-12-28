@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.BlockModelDefinition;
+import net.minecraft.client.resources.model.cuboid.CuboidModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -78,7 +78,7 @@ public final class JarModels implements PackResources {
 	}
 
 	private static byte[] game(Identifier id) {
-		return read(net.minecraft.client.Minecraft.getInstance().getVanillaPackResources(), id);
+		return read(net.minecraft.client.Minecraft.getInstance().getVanillaPackResources().fullResources(), id);
 	}
 
 	private static JsonElement json(byte[] b) {
@@ -349,11 +349,11 @@ public final class JarModels implements PackResources {
 					JsonElement json = JsonParser.parseString(JarPacks.text(file));
 					if (root.startsWith("models/")) {
 						model(json.getAsJsonObject());
-						BlockModel.fromStream(new StringReader(json.toString()));
+						CuboidModel.fromStream(new StringReader(json.toString()));
 					} else {
 						references(json);
 						if (root.startsWith("items/")) ClientItem.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
-						else BlockModelDefinition.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+						else BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
 					}
 					put(Identifier.withDefaultNamespace(root), json);
 				} catch (Exception e) {
@@ -402,7 +402,7 @@ public final class JarModels implements PackResources {
 			try {
 				JsonObject json = JsonParser.parseString(JarPacks.text(file)).getAsJsonObject();
 				model(json);
-				BlockModel.fromStream(new StringReader(json.toString()));
+				CuboidModel.fromStream(new StringReader(json.toString()));
 				put(copy.withPath(p -> "models/" + p + ".json"), json);
 			} catch (Exception e) {
 				TextureStyles.LOG.warn("Skipping model {} of {}: {}", name, t.id, e.toString());
@@ -438,7 +438,7 @@ public final class JarModels implements PackResources {
 		}
 
 		private static Opener vanilla(Identifier id) {
-			var pack = net.minecraft.client.Minecraft.getInstance().getVanillaPackResources();
+			var pack = net.minecraft.client.Minecraft.getInstance().getVanillaPackResources().fullResources();
 			IoSupplier<InputStream> in = pack.getResource(PackType.CLIENT_RESOURCES, id.withPath(p -> "textures/" + p + ".png"));
 			return in == null ? null : in::get;
 		}

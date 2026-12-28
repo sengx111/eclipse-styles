@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.resources.palette.PalettedTextureManager;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
@@ -87,25 +88,58 @@ public final class Bloom {
 	}
 
 	/** version -1 = does not depend on the styles. */
-	private record Key(SpriteContents from, int version, float strength) {}
+	private record Key(Object from, int version, float strength) {}
 
 	private static final long KEEP_MS = 5000;
 	private static final Map<Key, Source> SOURCES = new HashMap<>();
 	/** Goes up whenever textures change. */
 	static volatile int version;
 
-	static Source source(TextureAtlasSprite sprite, float strength, boolean trim) {
+	/** A picture that is not in a texture atlas. */
+	public record Pixels(int w, int h, int[] px) {
+		public static Pixels of(NativeImage img) {
+			int w = img.getWidth(), h = img.getHeight();
+			int[] px = new int[w * h];
+			for (int i = 0; i < px.length; i++) px[i] = img.getPixel(i % w, i / w);
+			return new Pixels(w, h, px);
+		}
+	}
+
+	private static final Map<PalettedTextureManager.Handle, Pixels> TRIMS = new java.util.WeakHashMap<>();
+
+	public static void trimPicture(PalettedTextureManager.Handle handle, Pixels pixels) {
+		TRIMS.put(handle, pixels);
+	}
+
+	/** Trims without a palette are normal textures. */
+	private static Pixels load(PalettedTextureManager.Handle handle) {
+		try (var in = Minecraft.getInstance().getResourceManager().open(handle.textureLocation()); NativeImage img = NativeImage.read(in)) {
+			return Pixels.of(img);
+		} catch (java.io.IOException e) {
+			return new Pixels(1, 1, new int[1]);
+		}
+	}
+
+	static Source source(TextureAtlasSprite sprite, float strength) {
 		SpriteContents c = sprite.contents();
-		Key key = new Key(c, trim ? -1 : version, strength);
+		return source(c, strength, false, () -> {
+			NativeImage sheet = ((StyledSprite) c).texturestyles$mips()[0];
+			int[] px = new int[c.width() * c.height()];
+			for (int i = 0; i < px.length; i++) px[i] = sheet.getPixel(i % c.width(), i / c.width());
+			return new Pixels(c.width(), c.height(), px);
+		}, ((StyledSprite) c).texturestyles$mips()[0].getHeight() > c.height());
+	}
+
+	private static Source source(Object from, float strength, boolean trim, java.util.function.Supplier<Pixels> pixels, boolean moving) {
+		Key key = new Key(from, trim ? -1 : version, strength);
 		Source old = SOURCES.get(key);
 		if (old != null) {
 			old.used = net.minecraft.util.Util.getMillis();
 			return old;
 		}
-		NativeImage sheet = ((StyledSprite) c).texturestyles$mips()[0];
-		int w = c.width(), h = c.height();
-		int[] px = new int[w * h];
-		for (int i = 0; i < px.length; i++) px[i] = sheet.getPixel(i % w, i / w);
+		Pixels p = pixels.get();
+		int w = p.w, h = p.h;
+		int[] px = p.px.clone();
 		float[] mask;
 		if (trim) {
 			mask = new float[px.length];
@@ -119,7 +153,7 @@ public final class Bloom {
 			float up = Math.min(3, 255F / max);
 			for (int i = 0; i < px.length; i++) px[i] = Recolor.pack(px[i] >>> 24, (px[i] >> 16 & 255) * up, (px[i] >> 8 & 255) * up, (px[i] & 255) * up);
 		} else mask = mask(px);
-		Source s = new Source(strength, TextureStyles.id("bloom/" + counter++), px, w, h, mask, trim ? 32 : 8, trim ? 16 : 8, sheet.getHeight() > h);
+		Source s = new Source(strength, TextureStyles.id("bloom/" + counter++), px, w, h, mask, trim ? 32 : 8, trim ? 16 : 8, moving);
 		s.used = net.minecraft.util.Util.getMillis();
 		SOURCES.put(key, s);
 		return s;
@@ -211,14 +245,14 @@ public final class Bloom {
 
 	/** Called after the game has drawn a trim. */
 	@SuppressWarnings("unchecked")
-	public static void trim(ResourceKey<EquipmentAsset> armor, OrderedSubmitNodeCollector out, SubmitNodeCollector all, Model<?> model, Object state, PoseStack pose, TextureAtlasSprite sprite) {
+	public static void trim(ResourceKey<EquipmentAsset> armor, OrderedSubmitNodeCollector out, SubmitNodeCollector all, Model<?> model, Object state, PoseStack pose, PalettedTextureManager.Handle picture) {
 		Target t = target(armor);
 		if (t == null) return;
 		Config.Entry cfg = Config.of(t);
 		if (!cfg.glow || cfg.glowStrength <= 0) return;
-		Source s = source(sprite, cfg.glowStrength, true);
+		Source s = source(picture, cfg.glowStrength, true, () -> TRIMS.computeIfAbsent(picture, Bloom::load), false);
 		Model<Object> m = (Model<Object>) model;
-		out.submitModel(m, state, pose, s.armor, LIGHT, OverlayTexture.NO_OVERLAY, -1, null, 0, null);
+		out.submitModel(m, state, pose, s.armor, LIGHT, OverlayTexture.NO_OVERLAY, -1, null, 0);
 		Vector3f at = pose.last().pose().transformPosition(new Vector3f());
 		if (!gui && at.length() > FAR) return;
 		m.setupAnim(state);
@@ -348,7 +382,7 @@ public final class Bloom {
 		Vector3f middle = new Vector3f(x + 0.5F, y + 0.5F, z + 0.5F);
 		float away = middle.length(), gap = 0.002F + away * 0.0003F;
 		for (int i = 0; i < 6; i++) {
-			Source s = source(i == 0 ? top : i == 1 ? bottom : side, strength, false);
+			Source s = source(i == 0 ? top : i == 1 ? bottom : side, strength);
 			float[] f = SIDES[i];
 			Vector3f corner = new Vector3f(x + f[0], y + f[1], z + f[2]), right = new Vector3f(f[3], f[4], f[5]), down = new Vector3f(f[6], f[7], f[8]);
 			Vector3f normal = new Vector3f(down).cross(right);

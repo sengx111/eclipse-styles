@@ -2,8 +2,8 @@ package dev.texturestyles;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -27,7 +27,7 @@ import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageInputStream;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 
@@ -142,17 +142,17 @@ public final class Backgrounds {
 	}
 
 	/** Fills the menu window, without stretching the picture. */
-	static void draw(GuiGraphics g, float x, float y, float w, float h, float r, int alpha) {
+	static void draw(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, int alpha) {
 		draw(g, picture, x, y, w, h, r, alpha);
 	}
 
-	private static void draw(GuiGraphics g, Picture p, float x, float y, float w, float h, float r, int alpha) {
+	private static void draw(GuiGraphicsExtractor g, Picture p, float x, float y, float w, float h, float r, int alpha) {
 		float have = p.w / (float) p.h, need = w / h, u = have > need ? need / have : 1, v = have > need ? 1 : have / need;
 		Shapes.picture(g, x, y, w, h, r, 0.5F - u / 2, 0.5F - v / 2, 0.5F + u / 2, 0.5F + v / 2, alpha << 24 | 0xFFFFFF, p);
 	}
 
 	/** Small picture for the settings. Returns false while it is loading. */
-	static boolean thumb(GuiGraphics g, String id, float x, float y, float w, float h) {
+	static boolean thumb(GuiGraphicsExtractor g, String id, float x, float y, float w, float h) {
 		if (!THUMBS.containsKey(id)) {
 			THUMBS.put(id, null);
 			int mine = thumbJob;

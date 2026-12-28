@@ -132,12 +132,12 @@ public final class Fonts {
 		}
 
 		@Override
-		public Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter) {
+		public Map<Identifier, Resource> listResources(String path, ResourceManager.Selector filter) {
 			return Map.of();
 		}
 
 		@Override
-		public Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter) {
+		public Map<Identifier, List<Resource>> listResourceStacks(String path, ResourceManager.Selector filter) {
 			return Map.of();
 		}
 
@@ -239,7 +239,7 @@ public final class Fonts {
 		mine.forEach(GlyphProvider::close);
 		mine = next;
 		CACHES.forEach(Cache::texturestyles$clear);
-		if (mc.gui != null) mc.gui.getChat().rescaleChat();
+		if (mc.gui != null) mc.gui.hud.getChat().rescaleChat();
 	}
 
 	/** Font to show a style in the menu, or null if it could not be loaded. Slow the first time. */

@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +29,7 @@ public class SoundScreen extends UiScreen {
 
 	@Override
 	public void onClose() {
-		minecraft.setScreen(new SettingsScreen());
+		minecraft.gui.setScreen(new SettingsScreen());
 	}
 
 	private void preview() {
@@ -38,9 +38,9 @@ public class SoundScreen extends UiScreen {
 	}
 
 	@Override
-	void body(GuiGraphics g, int mx, int my) {
-		g.drawString(font, title, x + PAD, y + 8, WHITE);
-		g.drawString(font, shorten(tr("sounds.sub").getString(), w - 40 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, DIM);
+	void body(GuiGraphicsExtractor g, int mx, int my) {
+		g.text(font, title, x + PAD, y + 8, WHITE);
+		g.text(font, shorten(tr("sounds.sub").getString(), w - 40 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, DIM);
 		g.fill(x + 1, y + HEADER, x + w - 1, y + HEADER + 1, 0x28FFFFFF);
 		int left = x + PAD, top = y + HEADER + 7;
 		for (Spot s : Spot.values()) spotRow(g, s, left, top + s.ordinal() * ROW, mx, my);
@@ -61,14 +61,14 @@ public class SoundScreen extends UiScreen {
 		button(g, tr("back"), x + w - PAD - 64, y + h - 20, 64, 15, mx, my, false, this::onClose);
 	}
 
-	private void spotRow(GuiGraphics g, Spot s, int rx, int ry, int mx, int my) {
+	private void spotRow(GuiGraphicsExtractor g, Spot s, int rx, int ry, int mx, int my) {
 		Setting set = Config.sound(s);
 		boolean chosen = s == spot, hover = over(mx, my, rx, ry, LIST, ROW - 4);
 		Shapes.box(g, rx, ry, LIST, ROW - 4, 6, chosen ? Theme.tint(0x906A54B8) : hover ? Theme.tint(0x90474C66) : Theme.tint(0x70323648), chosen ? Theme.tint(0x90352B62) : hover ? Theme.tint(0x902B2F42) : Theme.tint(0x70171923));
 		Shapes.frame(g, rx, ry, LIST, ROW - 4, 6, chosen ? 1 : 0.5F, chosen ? ACCENT : 0x26FFFFFF);
-		g.renderItem(new ItemStack(s.icon), rx + 5, ry + 6);
-		g.drawString(font, shorten(tr("spot." + s.id).getString(), LIST - 52), rx + 26, ry + 5, set.on ? WHITE : DIM);
-		g.drawString(font, set.on ? tr("sound." + set.sound) : tr("sounds.off"), rx + 26, ry + 16, DIM);
+		g.item(new ItemStack(s.icon), rx + 5, ry + 6);
+		g.text(font, shorten(tr("spot." + s.id).getString(), LIST - 52), rx + 26, ry + 5, set.on ? WHITE : DIM);
+		g.text(font, set.on ? tr("sound." + set.sound) : tr("sounds.off"), rx + 26, ry + 16, DIM);
 		hit(rx, ry, LIST, ROW - 4, () -> spot = s);
 		toggle(g, rx + LIST - 23, ry + 9, set.on, () -> {
 			set.on = !set.on;
@@ -80,7 +80,7 @@ public class SoundScreen extends UiScreen {
 		return Math.round(v * 100) + "%";
 	}
 
-	private int settings(GuiGraphics g, int left, int sy, int room, int mx, int my) {
+	private int settings(GuiGraphicsExtractor g, int left, int sy, int room, int mx, int my) {
 		Setting set = Config.sound(spot);
 		int half = room / 2, a = left + 9, b = left + half + 6, sw = half - 15;
 		Shapes.box(g, left, sy, room, 40, 6, Theme.tint(0x66090A12));
@@ -88,7 +88,7 @@ public class SoundScreen extends UiScreen {
 		slider(g, tr("sounds.volume"), a, sy + 8, sw, 56, set.volume, 0, 1, percent(set.volume), v -> set.volume = v);
 		slider(g, tr("sounds.pitch"), b, sy + 8, sw, 48, set.pitch, 0.5F, 2, percent(set.pitch), v -> set.pitch = v);
 		if (!spot.replaces.isEmpty() && spot != Spot.MENU) {
-			g.drawString(font, shorten(tr("sounds.original").getString(), sw - 24), a, sy + 25, GREY);
+			g.text(font, shorten(tr("sounds.original").getString(), sw - 24), a, sy + 25, GREY);
 			toggle(g, a + sw - 18, sy + 24, set.original, () -> set.original = !set.original);
 		}
 		Component test = tr("sounds.test"), reset = tr("editor.reset");
@@ -101,7 +101,7 @@ public class SoundScreen extends UiScreen {
 		return sy + 40;
 	}
 
-	private void card(GuiGraphics g, String name, int cx, int cy, int cw, int mx, int my) {
+	private void card(GuiGraphicsExtractor g, String name, int cx, int cy, int cw, int mx, int my) {
 		Setting set = Config.sound(spot);
 		boolean chosen = set.sound.equals(name), hover = over(mx, my, cx, cy, cw, CARD_H);
 		Shapes.box(g, cx, cy, cw, CARD_H, 6, chosen ? Theme.tint(0x906A54B8) : hover ? Theme.tint(0x90474C66) : Theme.tint(0x70323648), chosen ? Theme.tint(0x90352B62) : hover ? Theme.tint(0x902B2F42) : Theme.tint(0x70171923));
@@ -115,7 +115,7 @@ public class SoundScreen extends UiScreen {
 			wave.add(bx, mid - bh, 0, 0, color).add(bx, mid + bh, 0, 0, color).add(bx + step * 0.6F, mid + bh, 0, 0, color).add(bx + step * 0.6F, mid - bh, 0, 0, color);
 		}
 		wave.draw(g, null);
-		g.drawString(font, shorten(tr("sound." + name).getString(), cw - 12), cx + 7, cy + CARD_H - 11, chosen ? WHITE : GREY);
+		g.text(font, shorten(tr("sound." + name).getString(), cw - 12), cx + 7, cy + CARD_H - 11, chosen ? WHITE : GREY);
 		hit(cx, cy, cw, CARD_H, () -> {
 			set.sound = name;
 			set.on = true;

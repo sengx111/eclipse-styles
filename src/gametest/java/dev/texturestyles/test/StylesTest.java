@@ -26,7 +26,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.Screen;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Plays through the whole menu in the real game. Window 1280x720, so one menu unit is two pixels. */
 public class StylesTest implements FabricClientGameTest {
@@ -77,10 +77,10 @@ public class StylesTest implements FabricClientGameTest {
 			return;
 		}
 		makePack();
-		ctx.getInput().resizeWindow(1280, 720);
+		if (System.getenv("TEXTURE_STYLES_VULKAN") == null) ctx.getInput().resizeWindow(1280, 720);
 		ctx.runOnClient(mc -> {
 			mc.options.guiScale().set(3);
-			mc.resizeDisplay();
+			mc.resizeGui();
 		});
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
@@ -91,8 +91,14 @@ public class StylesTest implements FabricClientGameTest {
 				"give @a netherite_sword"}) server.runCommand(c);
 			ShaderPack.use(ctx);
 			ctx.waitTicks(20);
-			world.getClientWorld().waitForChunksRender();
+			world.getConnection().waitForChunksRender();
 			shot("01_before");
+			ctx.runOnClient(mc -> {
+				for (Target t : Target.ALL) for (var tex : t.textures) {
+					if (tex.packPath().isEmpty()) continue;
+					check(mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace(tex.packPath())).isPresent(), "the game has " + tex.packPath());
+				}
+			});
 
 			String part = System.getenv("TEXTURE_STYLES_TEST_PART");
 			if ("3".equals(part)) {
@@ -101,6 +107,10 @@ public class StylesTest implements FabricClientGameTest {
 			}
 			if ("4".equals(part)) {
 				new NewsTest(ctx).run(world);
+				return;
+			}
+			if ("6".equals(part)) {
+				shine(world);
 				return;
 			}
 			if ("5".equals(part)) {
@@ -116,7 +126,7 @@ public class StylesTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			shot("02_glow");
 
-			ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
+			ctx.getInput().pressKey(InputConstants.KEY_J);
 			ctx.waitForScreen(StyleScreen.class);
 			ctx.waitTicks(30);
 			shot("03_menu");
@@ -165,9 +175,9 @@ public class StylesTest implements FabricClientGameTest {
 			shot("09_after_editor");
 
 			// The sword has a new outline, so closing the menu reloads the models once.
-			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			ctx.waitTicks(5);
-			ctx.waitFor(mc -> mc.getOverlay() == null && !dev.texturestyles.QuietReload.busy() && mc.screen == null, 1200);
+			ctx.waitFor(mc -> mc.gui.overlay() == null && !dev.texturestyles.QuietReload.busy() && mc.gui.screen() == null, 1200);
 			ctx.waitTicks(20);
 			shot("10_world_styled");
 
@@ -176,7 +186,7 @@ public class StylesTest implements FabricClientGameTest {
 			}
 			ctx.waitTicks(10);
 			shot("10b_real_pack");
-			ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of("glowstone"))));
+			ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of("glowstone"))));
 			ctx.waitTicks(30);
 			shot("10c_menu_blocks");
 			check(!Styles.find(Target.of("shield"), "own/sengx jizz").models().isEmpty(), "shield model is imported from packs");
@@ -187,11 +197,11 @@ public class StylesTest implements FabricClientGameTest {
 				Config.of(t).glow = false;
 				choose(t.id, "default");
 			}
-			ctx.runOnClient(mc -> mc.setScreen(new StyleScreen()));
+			ctx.runOnClient(mc -> mc.gui.setScreen(new StyleScreen()));
 			ctx.waitTicks(3);
-			ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+			ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
 			ctx.waitTicks(5);
-			ctx.waitFor(mc -> mc.getOverlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
+			ctx.waitFor(mc -> mc.gui.overlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
 			ctx.waitTicks(10);
 			shot("11_back_to_default");
 
@@ -221,7 +231,7 @@ public class StylesTest implements FabricClientGameTest {
 		}
 		for (String c : new String[]{"setblock 108 -60 1 respawn_anchor", "setblock 110 -60 1 respawn_anchor[charges=4]", "setblock 110 -60 2 stone", "setblock 109 -60 3 respawn_anchor[charges=2]", "setblock 109 -58 2 respawn_anchor[charges=1]"}) server.runCommand(c);
 		ctx.waitTicks(20);
-		world.getClientWorld().waitForChunksRender();
+		world.getConnection().waitForChunksRender();
 		for (String time : new String[]{"noon", "midnight"}) {
 			server.runCommand("time set " + time);
 			ctx.waitTicks(10);
@@ -255,7 +265,7 @@ public class StylesTest implements FabricClientGameTest {
 					Config.of(Target.of(id)).glow = on;
 					TextureSwapper.apply(Target.of(id));
 					Config.boxTransparency(on ? id.equals("diamond_armor") ? 0 : 100 : Config.BOXES);
-					mc.setScreen(StyleScreen.forTarget(Target.of(id)));
+					mc.gui.setScreen(StyleScreen.forTarget(Target.of(id)));
 				});
 				ctx.waitTicks(25);
 				shot("60m_" + id + (on ? "_glow" : ""));
@@ -265,7 +275,7 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> {
 			Config.boxTransparency(Config.BOXES);
 			TextureSwapper.apply(Target.of("respawn_anchor"));
-			mc.setScreen(null);
+			mc.gui.setScreen(null);
 		});
 		server.runCommand("kill @e[tag=trim]");
 	}
@@ -280,8 +290,8 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.getInput().resizeWindow(1920, 1080);
 		ctx.runOnClient(mc -> {
 			mc.options.guiScale().set(4);
-			mc.resizeDisplay();
-			mc.setScreen(StyleScreen.forTarget(Target.of("end_crystal")));
+			mc.resizeGui();
+			mc.gui.setScreen(StyleScreen.forTarget(Target.of("end_crystal")));
 		});
 		ctx.waitTicks(40);
 		shot("12_full_hd");
@@ -330,20 +340,20 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.waitTicks(20);
 		shot("10d_collection_world");
 		for (String id : new String[]{"end_crystal", "respawn_anchor", "hearts", "hotbar", "inventory", "bow", "break_animation", "xp_bar", "diamond_armor", "grass_block", "sky", "fonts", "glint", "shield"}) {
-			ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of(id))));
+			ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of(id))));
 			ctx.waitTicks(20);
 			shot("10e_" + id);
 		}
-		ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of("end_crystal"))));
+		ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of("end_crystal"))));
 		for (int i = 0; i < 25; i++) {
-			ctx.runOnClient(mc -> mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -4));
+			ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -4));
 			ctx.waitTicks(2);
 		}
 		ctx.waitTicks(10);
 		shot("10f_scrolled");
 		world.getServer().runCommand("gamemode survival @a");
 		ctx.waitTicks(5);
-		ctx.runOnClient(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+		ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
 		ctx.waitTicks(5);
 		shot("10g_inventory");
 		screen(() -> null);
@@ -368,7 +378,7 @@ public class StylesTest implements FabricClientGameTest {
 		server.runCommand("tp @a 0.5 -60 -3.2 0 -4");
 		ctx.waitTicks(10);
 		shot("30_filter_red");
-		ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of("break_animation"))));
+		ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of("break_animation"))));
 		ctx.waitTicks(20);
 		shot("31_filter_menu");
 		for (String id : new String[]{"end_crystal", "obsidian", "break_animation", "respawn_anchor", "hearts"}) filter(id, -1);
@@ -382,10 +392,10 @@ public class StylesTest implements FabricClientGameTest {
 		for (int rgb : new int[]{-1, 0xFF2A2A, 0x2CF0F0}) {
 			filter("break_animation", rgb);
 			ctx.waitTicks(10);
-			ctx.getInput().holdMouse(0);
+			ctx.getInput().holdMouse(1);
 			ctx.waitTicks(100);
 			shot("31b_cracks_" + (rgb & 0xFFFFFF));
-			ctx.getInput().releaseMouse(0);
+			ctx.getInput().releaseMouse(1);
 		}
 		filter("break_animation", -1);
 		server.runCommand("setblock 0 -60 1 obsidian");
@@ -415,12 +425,12 @@ public class StylesTest implements FabricClientGameTest {
 			choose("sky", skies.get(3).id());
 			server.runCommand("execute in minecraft:the_end run tp @a 200 90 200 135 5");
 			ctx.waitTicks(60);
-			ctx.waitFor(mc -> mc.screen == null && mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.END, 1200);
+			ctx.waitFor(mc -> mc.gui.screen() == null && mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.END, 1200);
 			ctx.waitTicks(20);
 			shot("33c_sky_end");
 			server.runCommand("execute in minecraft:overworld run tp @a 0.5 -40 -3.2 30 -25");
 			ctx.waitTicks(40);
-			ctx.waitFor(mc -> mc.screen == null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD, 1200);
+			ctx.waitFor(mc -> mc.gui.screen() == null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD, 1200);
 		}
 		choose("sky", "gradient_sunset");
 		filter("sky", -1);
@@ -440,14 +450,14 @@ public class StylesTest implements FabricClientGameTest {
 			choose("fonts", id);
 			int after = ctx.computeOnClient(mc -> mc.font.width("Hello Minecraft"));
 			System.out.println("PACK font " + id + " width " + before + " -> " + after);
-			ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of("fonts"))));
+			ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of("fonts"))));
 			ctx.waitTicks(60);
 			shot("36_font_" + font.replace('/', '_'));
 			if (font.equals("sys/comic")) {
 				check(before != after, "font changes letters");
 				ctx.runOnClient(mc -> mc.reloadResourcePacks());
 				ctx.waitTicks(5);
-				ctx.waitFor(mc -> mc.getOverlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
+				ctx.waitFor(mc -> mc.gui.overlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
 				ctx.waitTicks(20);
 				check(ctx.computeOnClient(mc -> mc.font.width("Hello Minecraft")) == after, "font survives a reload");
 			}
@@ -460,7 +470,7 @@ public class StylesTest implements FabricClientGameTest {
 			choose("glint", armor.equals("diamond") ? "full_red" : armor.equals("netherite") ? "full_white" : "default");
 			ctx.runOnClient(mc -> {
 				Config.glintArmor(armor);
-				mc.setScreen(StyleScreen.forTarget(Target.of("glint")));
+				mc.gui.setScreen(StyleScreen.forTarget(Target.of("glint")));
 			});
 			ctx.waitTicks(20);
 			shot("37_glint_" + armor);
@@ -468,7 +478,7 @@ public class StylesTest implements FabricClientGameTest {
 				ctx.runOnClient(mc -> {
 					Config.of(Target.of("glint")).brightness = 2;
 					TextureSwapper.apply(Target.of("glint"));
-					mc.setScreen(StyleScreen.forTarget(Target.of("glint")));
+					mc.gui.setScreen(StyleScreen.forTarget(Target.of("glint")));
 				});
 				ctx.waitTicks(20);
 				shot("37b_glint_bright");
@@ -480,26 +490,26 @@ public class StylesTest implements FabricClientGameTest {
 		for (boolean locked : new boolean[]{true, false}) {
 			ctx.runOnClient(mc -> {
 				Config.locked(locked);
-				mc.setScreen(StyleScreen.forTarget(Target.of("grass_block")));
+				mc.gui.setScreen(StyleScreen.forTarget(Target.of("grass_block")));
 			});
 			ctx.waitTicks(5);
 			ctx.getInput().setCursorPos(500, 85);
 			ctx.waitTicks(2);
-			ctx.getInput().holdMouse(0);
+			ctx.getInput().holdMouse(1);
 			ctx.waitTicks(2);
 			ctx.getInput().setCursorPos(440, 65);
 			ctx.waitTicks(3);
-			ctx.getInput().releaseMouse(0);
+			ctx.getInput().releaseMouse(1);
 			ctx.waitTicks(20);
 			shot(locked ? "38_locked" : "39_moved");
 		}
 		ctx.getInput().setCursorPos(560, 105);
 		ctx.waitTicks(1);
-		ctx.getInput().holdMouse(0);
+		ctx.getInput().holdMouse(1);
 		ctx.waitTicks(1);
 		ctx.getInput().setCursorPos(620, 125);
 		ctx.waitTicks(2);
-		ctx.getInput().releaseMouse(0);
+		ctx.getInput().releaseMouse(1);
 
 		screen(() -> null);
 		server.runCommand("tp @a 0.5 -60 -3.2 0 10");
@@ -517,7 +527,7 @@ public class StylesTest implements FabricClientGameTest {
 			screen(dev.texturestyles.SettingsScreen::new);
 			ctx.waitTicks(3);
 			click(440, 88);
-			check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.screen)).page() == dev.texturestyles.SettingsScreen.Page.HIT, "hit color box opens");
+			check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.gui.screen())).page() == dev.texturestyles.SettingsScreen.Page.HIT, "hit color box opens");
 			click(strong ? 360 : 210, strong ? 119 : 103);
 			ctx.waitTicks(3);
 			shot(strong ? "42b_hit_page_strong" : "42_hit_page");
@@ -566,22 +576,22 @@ public class StylesTest implements FabricClientGameTest {
 				choose("shield", "pack/" + name);
 				ctx.waitTicks(8);
 				shot("50a_down_" + name.replace(' ', '_'));
-				ctx.getInput().holdMouse(1);
+				ctx.getInput().holdMouse(3);
 				ctx.waitTicks(12);
 				shot("50b_up_" + name.replace(' ', '_'));
-				ctx.getInput().releaseMouse(1);
+				ctx.getInput().releaseMouse(3);
 			}
 		}
-		ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of("shield"))));
+		ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of("shield"))));
 		for (int i = 0; i < 4; i++) {
 			ctx.waitTicks(45);
 			shot("50d_shield_menu_" + i);
 		}
-		ctx.runOnClient(mc -> mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -6));
+		ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -6));
 		ctx.waitTicks(20);
 		shot("50e_shield_menu_down");
 		screen(() -> null);
-		ctx.getInput().releaseMouse(1);
+		ctx.getInput().releaseMouse(3);
 		choose("shield", "full_red");
 		ctx.waitTicks(5);
 		shot("50c_shield_red");
@@ -592,17 +602,17 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.waitTicks(3);
 		shot("51_settings");
 		click(200, 139);
-		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.screen)).page() == dev.texturestyles.SettingsScreen.Page.ITEMS, "items box opens");
+		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.gui.screen())).page() == dev.texturestyles.SettingsScreen.Page.ITEMS, "items box opens");
 		shot("51b_items");
 		click(200, 88);
-		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.screen)).page() == dev.texturestyles.SettingsScreen.Page.SIZE, "item size box opens");
+		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.gui.screen())).page() == dev.texturestyles.SettingsScreen.Page.SIZE, "item size box opens");
 		ctx.waitTicks(10);
 		click(420, 105);
 		check(Config.itemSize(net.minecraft.world.item.Items.NETHERITE_SWORD) > 1.2F, "slider changes the held item, is " + Config.itemSize(net.minecraft.world.item.Items.NETHERITE_SWORD));
 		shot("52_item_size");
-		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		ctx.waitTicks(2);
-		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.screen)).page() == dev.texturestyles.SettingsScreen.Page.ITEMS, "back goes one step");
+		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.gui.screen())).page() == dev.texturestyles.SettingsScreen.Page.ITEMS, "back goes one step");
 
 		ctx.runOnClient(mc -> {
 			Config.itemSize(net.minecraft.world.item.Items.NETHERITE_SWORD, 1);
@@ -610,7 +620,7 @@ public class StylesTest implements FabricClientGameTest {
 			Config.save();
 			Config.load();
 			check(Config.itemSize(net.minecraft.world.item.Items.CARROT) == 2, "size of any item is remembered");
-			mc.setScreen(null);
+			mc.gui.setScreen(null);
 		});
 		server.runCommand("item replace entity @a weapon.mainhand with carrot");
 		ctx.waitTicks(20);
@@ -684,7 +694,7 @@ public class StylesTest implements FabricClientGameTest {
 		screen(() -> new dev.texturestyles.SettingsScreen(dev.texturestyles.SettingsScreen.Page.ITEMS));
 		ctx.waitTicks(3);
 		click(440, 139);
-		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.screen)).page() == dev.texturestyles.SettingsScreen.Page.DROPPED, "dropped box opens");
+		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.gui.screen())).page() == dev.texturestyles.SettingsScreen.Page.DROPPED, "dropped box opens");
 		ctx.waitTicks(10);
 		shot("60_dropped_menu");
 		click(210, 130);
@@ -708,10 +718,10 @@ public class StylesTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> dev.texturestyles.EclipseTag.marked(s.getPlayerList().getPlayers().get(0))) == on, "server knows the mark " + on);
 			check(ctx.computeOnClient(mc -> dev.texturestyles.EclipseTag.marked(mc.player)) == on, "server passes the mark on " + on);
 			check(ctx.computeOnClient(mc -> mc.player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.HAT)), "skin layers stay visible");
-			ctx.getInput().holdKey(GLFW.GLFW_KEY_TAB);
+			ctx.getInput().holdKey(InputConstants.KEY_TAB);
 			ctx.waitTicks(5);
 			shot("62_list_" + on);
-			ctx.getInput().releaseKey(GLFW.GLFW_KEY_TAB);
+			ctx.getInput().releaseKey(InputConstants.KEY_TAB);
 		}
 		// Somebody else with the mod.
 		ctx.runOnClient(mc -> {
@@ -736,7 +746,7 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.waitTicks(3);
 		shot("20_settings");
 		click(160, 118);
-		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.screen)).page() == dev.texturestyles.SettingsScreen.Page.DESIGN, "design box opens");
+		check(((dev.texturestyles.SettingsScreen) ctx.computeOnClient(mc -> mc.gui.screen())).page() == dev.texturestyles.SettingsScreen.Page.DESIGN, "design box opens");
 		ctx.waitTicks(3);
 		shot("20b_design");
 		// Second card in the first row is blue; window and menu are at scale 2 here.
@@ -746,7 +756,7 @@ public class StylesTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> {
 				Config.theme(theme);
 				Config.transparency(theme.ordinal() * 9);
-				mc.setScreen(StyleScreen.forTarget(Target.of(theme.ordinal() % 3 == 0 ? "respawn_anchor" : "end_crystal")));
+				mc.gui.setScreen(StyleScreen.forTarget(Target.of(theme.ordinal() % 3 == 0 ? "respawn_anchor" : "end_crystal")));
 			});
 			ctx.waitTicks(12);
 			shot("21_" + theme.id());
@@ -755,7 +765,7 @@ public class StylesTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> {
 				Config.theme(dev.texturestyles.Theme.valueOf(id.toUpperCase(java.util.Locale.ROOT)));
 				Config.transparency(0);
-				mc.setScreen(new dev.texturestyles.SettingsScreen(id.equals("white") ? null : id.equals("blue") ? dev.texturestyles.SettingsScreen.Page.HIT : dev.texturestyles.SettingsScreen.Page.DESIGN));
+				mc.gui.setScreen(new dev.texturestyles.SettingsScreen(id.equals("white") ? null : id.equals("blue") ? dev.texturestyles.SettingsScreen.Page.HIT : dev.texturestyles.SettingsScreen.Page.DESIGN));
 			});
 			ctx.waitTicks(3);
 			shot("22_settings_" + id);
@@ -794,11 +804,11 @@ public class StylesTest implements FabricClientGameTest {
 			Config.transparency(10);
 		});
 		page(dev.texturestyles.SettingsScreen.Page.BACKGROUND, "90_background_none");
-		ctx.runOnClient(mc -> mc.screen.onFilesDrop(List.of(dir.resolve("broken.png"))));
+		ctx.runOnClient(mc -> mc.gui.screen().onFilesDrop(List.of(dir.resolve("broken.png"))));
 		ctx.waitTicks(20);
 		check(Config.background().isEmpty(), "a broken file is not used");
 		shot("90b_broken");
-		ctx.runOnClient(mc -> mc.screen.onFilesDrop(List.of(dir.resolve("bright photo.png"))));
+		ctx.runOnClient(mc -> mc.gui.screen().onFilesDrop(List.of(dir.resolve("bright photo.png"))));
 		ctx.waitFor(mc -> Config.background().equals("own/bright photo.jpg"), 200);
 		check(Files.exists(own.resolve("bright photo.jpg")), "own picture is copied");
 		ctx.waitTicks(40);
@@ -812,7 +822,7 @@ public class StylesTest implements FabricClientGameTest {
 		for (int boxes : new int[]{0, 100, 50}) {
 			ctx.runOnClient(mc -> {
 				Config.boxTransparency(boxes);
-				mc.setScreen(StyleScreen.forTarget(Target.of("end_crystal")));
+				mc.gui.setScreen(StyleScreen.forTarget(Target.of("end_crystal")));
 			});
 			ctx.waitTicks(30);
 			shot("92_own_menu_" + boxes);
@@ -822,7 +832,7 @@ public class StylesTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> {
 				Config.background(id);
 				Config.backgroundBlur(id.equals("aurora") ? 60 : 0);
-				mc.setScreen(switch (look[0]++) {
+				mc.gui.setScreen(switch (look[0]++) {
 					case 0 -> StyleScreen.forTarget(Target.of("respawn_anchor"));
 					case 1 -> new dev.texturestyles.SettingsScreen();
 					case 2 -> dev.texturestyles.CosmeticsScreen.forSlot(dev.texturestyles.Cosmetics.Slot.BANDANA);
@@ -838,13 +848,13 @@ public class StylesTest implements FabricClientGameTest {
 			for (int i = 0; i < 4; i++) {
 				ctx.waitTicks(12);
 				shot("96_" + slot.name().toLowerCase(java.util.Locale.ROOT) + i);
-				ctx.runOnClient(mc -> mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -10));
+				ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -10));
 			}
 		}
 		page(dev.texturestyles.SettingsScreen.Page.DESIGN, "94_design");
 		ctx.runOnClient(mc -> {
 			Config.background("does not exist");
-			mc.setScreen(new dev.texturestyles.SettingsScreen(dev.texturestyles.SettingsScreen.Page.BACKGROUND));
+			mc.gui.setScreen(new dev.texturestyles.SettingsScreen(dev.texturestyles.SettingsScreen.Page.BACKGROUND));
 		});
 		ctx.waitTicks(20);
 		shot("95_missing");
@@ -865,7 +875,7 @@ public class StylesTest implements FabricClientGameTest {
 		server.runCommand("tp @a 80.5 -60 0.5 0 5");
 		screen(() -> null);
 		ctx.waitTicks(20);
-		world.getClientWorld().waitForChunksRender();
+		world.getConnection().waitForChunksRender();
 		for (int i = 1; i <= 14; i++) {
 			int design = i;
 			ctx.runOnClient(mc -> Config.cosmetics(design | design << 7 | design << 14 | (long) design << 21));
@@ -920,10 +930,10 @@ public class StylesTest implements FabricClientGameTest {
 			screen(() -> dev.texturestyles.CosmeticsScreen.forSlot(slot));
 			ctx.waitTicks(30);
 			shot("72_menu_" + slot.name().toLowerCase(java.util.Locale.ROOT));
-			ctx.runOnClient(mc -> mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -9));
+			ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -9));
 			ctx.waitTicks(3);
 			shot("72b_menu_down_" + slot.name().toLowerCase(java.util.Locale.ROOT));
-			ctx.runOnClient(mc -> mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, 9));
+			ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, 9));
 		}
 		// Bundles: one click puts on everything that matches.
 		ctx.runOnClient(mc -> Config.cosmetics(1L << 28 | 3L << 29));
@@ -953,7 +963,7 @@ public class StylesTest implements FabricClientGameTest {
 		// The tab of the obsidian.
 		click(118, 74);
 		ctx.waitTicks(3);
-		ctx.runOnClient(mc -> mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -2));
+		ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -2));
 		ctx.waitTicks(8);
 		shot("75_recent_gap");
 		screen(() -> dev.texturestyles.CosmeticsScreen.forSlot(dev.texturestyles.Cosmetics.Slot.HALO));
@@ -963,7 +973,7 @@ public class StylesTest implements FabricClientGameTest {
 		check(Config.cosmetics() != before && (Config.cosmetics() & 0x3FFF) == (before & 0x3FFF), "clicking a card changes only this slot, is " + Long.toHexString(Config.cosmetics()));
 		// Search for a design by its name.
 		click(490, 56);
-		for (char c : "dragon".toCharArray()) ctx.runOnClient(mc -> mc.screen.charTyped(new net.minecraft.client.input.CharacterEvent(c, 0)));
+		for (char c : "dragon".toCharArray()) ctx.runOnClient(mc -> mc.gui.screen().charTyped(new net.minecraft.client.input.CharacterEvent(c)));
 		ctx.waitTicks(5);
 		shot("77_search");
 		click(120, 130);
@@ -1039,7 +1049,7 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.getSoundManager().addListener((sound, events, range) -> heard.add(sound.getIdentifier().toString())));
 		for (String c : new String[]{"tp @a 40.5 -60 0.5 0 24", "setblock 40 -60 3 obsidian", "item replace entity @a weapon.mainhand with end_crystal"}) server.runCommand(c);
 		ctx.waitTicks(20);
-		world.getClientWorld().waitForChunksRender();
+		world.getConnection().waitForChunksRender();
 		expect(1, "crystal_place", null);
 		server.runCommand("tp @a 40.5 -60 0.5 0 -8");
 		ctx.waitTicks(5);
@@ -1052,7 +1062,7 @@ public class StylesTest implements FabricClientGameTest {
 		server.runCommand("tp @a 40.5 -60 0.5 0 -8");
 		ctx.waitTicks(5);
 		heard.clear();
-		ctx.getInput().pressMouse(0);
+		ctx.getInput().pressMouse(1);
 		ctx.waitTicks(10);
 		check(heard.contains("minecraft:entity.generic.explode"), "switched off: the game sound is back, heard " + heard);
 		ctx.runOnClient(mc -> Config.sound(Sounds.Spot.CRYSTAL_BREAK).on = true);
@@ -1096,7 +1106,7 @@ public class StylesTest implements FabricClientGameTest {
 	/** Presses a mouse button and checks which sounds start. */
 	private void expect(int button, String ours, String silent) {
 		heard.clear();
-		ctx.getInput().pressMouse(button);
+		ctx.getInput().pressMouse(button == 0 ? 1 : 3);
 		ctx.waitTicks(10);
 		check(heard.stream().filter(("texturestyles:" + ours)::equals).count() == 1, ours + " plays once, heard " + heard);
 		check(silent == null || !heard.contains("minecraft:" + silent), silent + " is replaced, heard " + heard);
@@ -1163,7 +1173,7 @@ public class StylesTest implements FabricClientGameTest {
 	}
 
 	private void screen(java.util.function.Supplier<Screen> s) {
-		ctx.runOnClient(mc -> mc.setScreen(s.get()));
+		ctx.runOnClient(mc -> mc.gui.setScreen(s.get()));
 	}
 
 	private void glow(String id, float strength) {
@@ -1183,8 +1193,67 @@ public class StylesTest implements FabricClientGameTest {
 	private void click(int x, int y) {
 		ctx.getInput().setCursorPos(x * 2, y * 2);
 		ctx.waitTicks(2);
-		ctx.getInput().pressMouse(0);
+		ctx.getInput().pressMouse(1);
 		ctx.waitTicks(2);
+	}
+
+	private static volatile String answer;
+
+	/** The moving glint at several moments, enchanted things that get hit, and the file dialog, which is answered from outside. */
+	private void shine(TestSingleplayerContext world) {
+		var server = world.getServer();
+		for (String style : new String[]{"full_white", "default"}) {
+			choose("glint", style);
+			ctx.runOnClient(mc -> {
+				Config.glintArmor("netherite");
+				mc.gui.setScreen(StyleScreen.forTarget(Target.of("glint")));
+			});
+			for (int i = 0; i < 8; i++) {
+				ctx.waitTicks(20);
+				shot("g_" + style + i);
+			}
+		}
+		screen(() -> null);
+		String ench = "components:{\"minecraft:enchantments\":{\"minecraft:protection\":4}}";
+		server.runCommand("tp @a 0.5 -60 -3.2 0 10");
+		server.runCommand("summon zombie 0.5 -60 -0.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f],equipment:{head:{id:\"diamond_helmet\"," + ench + "},chest:{id:\"iron_chestplate\"," + ench + "},legs:{id:\"netherite_leggings\"," + ench + "},feet:{id:\"golden_boots\"," + ench + "}}}");
+		server.runCommand("item replace entity @a weapon.offhand with shield[enchantments={\"minecraft:unbreaking\":3}]");
+		ctx.runOnClient(mc -> Config.damageTint(true));
+		ctx.waitTicks(20);
+		shot("h_not_hit");
+		for (int i = 0; i < 2; i++) {
+			server.runCommand("damage @e[type=zombie,limit=1] 1");
+			ctx.waitTicks(3);
+			shot("h_hit" + i);
+			ctx.waitTicks(25);
+		}
+		String file = System.getenv("TEXTURE_STYLES_TEST_DIALOG");
+		if (file == null) return;
+		for (String expected : new String[]{file, null}) {
+			answer = "open";
+			screen(ImportScreen::new);
+			ctx.runOnClient(mc -> {
+				try {
+					var m = Class.forName("dev.texturestyles.UiScreen").getDeclaredMethod("chooseFile", java.nio.file.Path.class, String.class, java.util.function.Consumer.class, String[].class);
+					m.setAccessible(true);
+					java.util.function.Consumer<java.nio.file.Path> got = p -> answer = p.toString();
+					m.invoke(mc.gui.screen(), dev.texturestyles.Packs.folder(), "Pack (.zip, .png, .ttf)", got, new String[]{"*.zip", "*.png", "*.ttf"});
+				} catch (ReflectiveOperationException e) {
+					throw new RuntimeException(e);
+				}
+			});
+			ctx.waitFor(mc -> {
+				try {
+					var c = Class.forName("dev.texturestyles.UiScreen").getDeclaredField("choosing");
+					c.setAccessible(true);
+					return !c.getBoolean(null);
+				} catch (ReflectiveOperationException e) {
+					throw new RuntimeException(e);
+				}
+			}, 1200);
+			System.out.println("PACK dialog answered " + answer);
+			check(expected == null ? answer.equals("open") : answer.equalsIgnoreCase(expected), "the file dialog gives the file");
+		}
 	}
 
 	private static void check(boolean ok, String what) {

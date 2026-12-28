@@ -2,7 +2,7 @@ package dev.texturestyles;
 
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.component.DataComponents;
@@ -69,17 +69,17 @@ final class Mannequin {
 
 
 	/** Takes GUI units of the game, not of the menu. turn is an angle in degrees. */
-	static void draw(GuiGraphics g, Armor armor, int x0, int y0, int x1, int y1, float turn) {
+	static void draw(GuiGraphicsExtractor g, Armor armor, int x0, int y0, int x1, int y1, float turn) {
 		draw(g, armor, x0, y0, x1, y1, turn, true, false);
 	}
 
-	static void draw(GuiGraphics g, Armor armor, int x0, int y0, int x1, int y1, float turn, boolean glint, boolean hurt) {
+	static void draw(GuiGraphicsExtractor g, Armor armor, int x0, int y0, int x1, int y1, float turn, boolean glint, boolean hurt) {
 		AvatarRenderState s = state(armor, turn, glint, hurt);
 		if (s != null) show(g, s, x0, y0, x1, y1);
 	}
 
 	/** Shows the textures of an armor. With trims, those that the player wears or an example. */
-	static void armor(GuiGraphics g, Armor armor, boolean trims, int x0, int y0, int x1, int y1, float turn) {
+	static void armor(GuiGraphicsExtractor g, Armor armor, boolean trims, int x0, int y0, int x1, int y1, float turn) {
 		AvatarRenderState s = state(armor, turn, false, false);
 		if (s == null) return;
 		if (trims) {
@@ -110,7 +110,7 @@ final class Mannequin {
 	private static final ItemStack SHIELD = new ItemStack(Items.SHIELD);
 
 	/** Own skin, sword in the right hand and the shield held up with the left one. */
-	static void shield(GuiGraphics g, int x0, int y0, int x1, int y1, float turn) {
+	static void shield(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, float turn) {
 		AvatarRenderState s = state(null, turn, false, false);
 		if (s == null) return;
 		s.leftHandItemStack = SHIELD;
@@ -157,7 +157,7 @@ final class Mannequin {
 		s.pose = Pose.STANDING;
 		s.isCrouching = s.isFallFlying = s.isVisuallySwimming = s.isPassenger = s.isUsingItem = s.isAutoSpinAttack = s.isInvisible = false;
 		s.hasRedOverlay = hurt;
-		s.swimAmount = s.attackTime = s.walkAnimationSpeed = s.deathTime = s.ticksUsingItem = 0;
+		s.swimAmount = s.swingAnimation = s.walkAnimationSpeed = s.deathTime = s.ticksUsingItem = 0;
 		s.bedOrientation = null;
 		s.arrowCount = s.stingerCount = 0;
 		s.scale = 1;
@@ -167,7 +167,7 @@ final class Mannequin {
 	}
 
 	/** Own skin with cosmetics, or only its head. */
-	static void cosmetics(GuiGraphics g, long worn, int x0, int y0, int x1, int y1, float turn, boolean head) {
+	static void cosmetics(GuiGraphicsExtractor g, long worn, int x0, int y0, int x1, int y1, float turn, boolean head) {
 		AvatarRenderState s = state(null, turn, false, false);
 		if (s == null) return;
 		s.rightHandItemStack = ItemStack.EMPTY;
@@ -184,19 +184,19 @@ final class Mannequin {
 		else show(g, s, x0, y0, x1, y1, Math.min((y1 - y0) / 2.95F, (x1 - x0) / (wings ? 2.5F : 1.5F)), 1.16F, -12);
 	}
 
-	private static void show(GuiGraphics g, AvatarRenderState s, int x0, int y0, int x1, int y1) {
+	private static void show(GuiGraphicsExtractor g, AvatarRenderState s, int x0, int y0, int x1, int y1) {
 		show(g, s, x0, y0, x1, y1, Math.min((y1 - y0) / 2.25F, (x1 - x0) / 1.5F), 0.93F, -6);
 	}
 
 	/** middle = height in blocks that is shown in the middle. */
-	private static void show(GuiGraphics g, AvatarRenderState s, int x0, int y0, int x1, int y1, float size, float middle, float above) {
+	private static void show(GuiGraphicsExtractor g, AvatarRenderState s, int x0, int y0, int x1, int y1, float size, float middle, float above) {
 		if (x1 <= x0 || y1 <= y0) return;
 		Quaternionf tilt = new Quaternionf().rotateX((float) Math.toRadians(above));
-		g.submitEntityRenderState(s, size, new Vector3f(0, middle, 0), new Quaternionf().rotateZ((float) Math.PI).mul(tilt), tilt, x0, y0, x1, y1);
+		g.entity(s, size, new Vector3f(0, middle, 0), new Quaternionf().rotateZ((float) Math.PI).mul(tilt), tilt, x0, y0, x1, y1);
 	}
 
 	/** Upper half of the own skin with room above it, to compare the height of halos. */
-	static void height(GuiGraphics g, long worn, int x0, int y0, int x1, int y1, float turn) {
+	static void height(GuiGraphicsExtractor g, long worn, int x0, int y0, int x1, int y1, float turn) {
 		AvatarRenderState s = state(null, turn, false, false);
 		if (s == null) return;
 		s.rightHandItemStack = ItemStack.EMPTY;

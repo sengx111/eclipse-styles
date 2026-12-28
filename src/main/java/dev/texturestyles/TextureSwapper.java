@@ -236,8 +236,11 @@ public final class TextureSwapper {
 			acc.texturestyles$frames().forEach((frame, view) -> {
 				int x = frame % perRow * c.width(), y = frame / perRow * c.height();
 				for (int m = 0; m < mips.length; m++) {
-					RenderSystem.getDevice().createCommandEncoder()
-						.writeToTexture(view.texture(), mips[m], m, 0, 0, 0, c.width() >> m, c.height() >> m, x >> m, y >> m);
+					int w = c.width() >> m, h = c.height() >> m;
+					try (NativeImage part = new NativeImage(w, h, false)) {
+						for (int py = 0; py < h; py++) for (int px = 0; px < w; px++) part.setPixel(px, py, mips[m].getPixel((x >> m) + px, (y >> m) + py));
+						RenderSystem.getDevice().createCommandEncoder().writeToTexture(view.texture(), part, m, 0, 0, 0);
+					}
 				}
 			});
 			acc.texturestyles$dirty(true);
