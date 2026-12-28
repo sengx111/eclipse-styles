@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
@@ -89,7 +89,7 @@ public class EditorScreen extends UiScreen {
 
 	@Override
 	public void onClose() {
-		minecraft.setScreen(new StyleScreen());
+		minecraft.gui.setScreen(new StyleScreen());
 	}
 
 	@Override
@@ -293,9 +293,9 @@ public class EditorScreen extends UiScreen {
 	// ---- window ----
 
 	@Override
-	void body(GuiGraphics g, int mx, int my) {
-		g.drawString(font, title, x + PAD, y + 8, WHITE);
-		g.drawString(font, shorten(target.name().getString(), w - 40 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, DIM);
+	void body(GuiGraphicsExtractor g, int mx, int my) {
+		g.text(font, title, x + PAD, y + 8, WHITE);
+		g.text(font, shorten(target.name().getString(), w - 40 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, DIM);
 		g.fill(x + 1, y + HEADER, x + w - 1, y + HEADER + 1, 0x28FFFFFF);
 		if (layers.isEmpty()) return;
 		if (dirty) refresh();
@@ -306,15 +306,15 @@ public class EditorScreen extends UiScreen {
 		sidebar(g, mx, my, x + w - PAD - side, side);
 
 		int by = y + h - 21;
-		g.drawString(font, tr("editor.name"), left, by + 4, GREY);
+		g.text(font, tr("editor.name"), left, by + 4, GREY);
 		int fx = left + font.width(tr("editor.name")) + 6;
 		field(g, name, fx, by, Math.min(170, right - fx), 15);
 		button(g, tr("editor.save"), x + w - PAD - 74, by, 74, 15, mx, my, true, this::save);
 		button(g, tr("cancel"), x + w - PAD - 132, by, 54, 15, mx, my, false, this::onClose);
-		if (message != null) g.drawString(font, message, fx + 176, by + 4, RED);
+		if (message != null) g.text(font, message, fx + 176, by + 4, RED);
 	}
 
-	private void tools(GuiGraphics g, int mx, int my, int left, int ty) {
+	private void tools(GuiGraphicsExtractor g, int mx, int my, int left, int ty) {
 		int bx = left;
 		for (Tool t : Tool.values()) {
 			Component text = tr("tool." + t.name().toLowerCase(java.util.Locale.ROOT));
@@ -333,7 +333,7 @@ public class EditorScreen extends UiScreen {
 		if (over(mx, my, bx, ty, bw, 15)) tip(tr("editor.finer"));
 	}
 
-	private void canvas(GuiGraphics g, int mx, int my, int left, int top, int right, int bottom) {
+	private void canvas(GuiGraphicsExtractor g, int mx, int my, int left, int top, int right, int bottom) {
 		areaX = left;
 		areaY = top;
 		areaW = right - left;
@@ -391,12 +391,12 @@ public class EditorScreen extends UiScreen {
 		dirty = true;
 	}
 
-	private void pages(GuiGraphics g, int mx, int my, int left, int right, int py) {
+	private void pages(GuiGraphicsExtractor g, int mx, int my, int left, int right, int py) {
 		String file = layers.get(current).tex.file().replace(".png", "").replace('_', ' ');
 		if (layers.size() > 1) {
 			button(g, Component.literal("<"), left, py, 16, 14, mx, my, false, () -> page(-1));
 			button(g, Component.literal(">"), left + 20, py, 16, 14, mx, my, false, () -> page(1));
-			g.drawString(font, shorten(file + "  " + (current + 1) + "/" + layers.size(), right - left - 54 - font.width(tr("editor.undo")) - font.width(tr("editor.reset")) - 28), left + 42, py + 4, GREY);
+			g.text(font, shorten(file + "  " + (current + 1) + "/" + layers.size(), right - left - 54 - font.width(tr("editor.undo")) - font.width(tr("editor.reset")) - 28), left + 42, py + 4, GREY);
 		}
 		Component undoText = tr("editor.undo"), resetText = tr("editor.reset");
 		int uw = font.width(undoText) + 12, rw = font.width(resetText) + 12;
@@ -404,7 +404,7 @@ public class EditorScreen extends UiScreen {
 		button(g, undoText, right - rw - uw - 4, py, uw, 14, mx, my, false, this::undo);
 	}
 
-	private void sidebar(GuiGraphics g, int mx, int my, int left, int sw) {
+	private void sidebar(GuiGraphicsExtractor g, int mx, int my, int left, int sw) {
 		int top = y + HEADER + 7, ph = Math.max(38, Math.min(96, h - 312));
 		Shapes.box(g, left, top, sw, ph, 6, Theme.tint(0x70323648), Theme.tint(0x70171923));
 		Models.draw(g, target, skin != null && skin.ok ? skin : null, left + sw / 2F, top + ph / 2F, ph * 0.86F, Util.getMillis() % 8000 / 8000F * Mth.TWO_PI, false);
@@ -430,13 +430,13 @@ public class EditorScreen extends UiScreen {
 		picker(g, left, sy + 109, sw, y + h - 28 - (sy + 109));
 	}
 
-	private void correction(GuiGraphics g, String key, int sx, int sy, int sw, float value, float min, float max, Consumer<Float> set) {
+	private void correction(GuiGraphicsExtractor g, String key, int sx, int sy, int sw, float value, float min, float max, Consumer<Float> set) {
 		String text = key.equals("hue") ? Math.round(value * 360) + "\u00B0" : Math.round(value * 100) + "%";
 		slider(g, tr(key), sx, sy, sw, 62, value, min, max, text, v -> change(() -> set.accept(v)));
 	}
 
 	/** Color field for the pencil: saturation to the right, brightness up, hue in the strip below. */
-	private void picker(GuiGraphics g, int px, int py, int pw, int ph) {
+	private void picker(GuiGraphicsExtractor g, int px, int py, int pw, int ph) {
 		if (ph < 34) return;
 		int fw = pw - 34, fh = ph - 14, pure = 0xFF000000 | Mth.hsvToRgb(Math.min(pickHue, 0.9999F), 1, 1);
 		Shapes.Mesh m = new Shapes.Mesh();

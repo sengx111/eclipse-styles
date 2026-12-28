@@ -1,6 +1,9 @@
 package dev.texturestyles;
 
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -9,7 +12,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -33,8 +36,8 @@ public final class Glow {
 	private static final RenderPipeline PIPELINE = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
 		.withLocation(TextureStyles.id("pipeline/glow"))
 		.withVertexShader("core/rendertype_lightning").withFragmentShader("core/rendertype_lightning")
-		.withBlend(BlendFunction.LIGHTNING).withDepthWrite(false).withCull(false)
-		.withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS).build());
+		.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING)).withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false)).withCull(false)
+		.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR).withPrimitiveTopology(PrimitiveTopology.QUADS).build());
 	static final RenderType TYPE = RenderType.create("texturestyles_glow", RenderSetup.builder(PIPELINE).createRenderSetup());
 	private static final int SEGMENTS = 32, RINGS = 6, SCAN_TICKS = 4, SCAN_SECTIONS = 2, MAX_ANCHORS = 128;
 
@@ -49,21 +52,21 @@ public final class Glow {
 			if (mc.level == null || mc.player == null || !Config.of(Target.of("respawn_anchor")).glow) anchors = List.of();
 			else if (mc.level.getGameTime() % SCAN_TICKS == 0) anchors = findAnchors(mc);
 		});
-		WorldRenderEvents.BEFORE_ENTITIES.register(ctx -> {
+		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (anchors.isEmpty() || mc.level == null) return;
 			float strength = Config.of(Target.of("respawn_anchor")).glowStrength;
 			if (strength <= 0) return;
-			Vec3 cam = ctx.worldState().cameraRenderState.pos;
+			Vec3 cam = ctx.levelState().cameraRenderState.pos;
 			Bloom.Lights lights = new Bloom.Lights();
 			for (BlockPos pos : anchors) {
 				BlockState state = mc.level.getBlockState(pos);
 				if (!state.is(Blocks.RESPAWN_ANCHOR)) continue;
 				int charge = state.getValue(RespawnAnchorBlock.CHARGE);
-				Bloom.anchor(ctx.matrices(), ctx.commandQueue(), lights, (float) (pos.getX() - cam.x), (float) (pos.getY() - cam.y), (float) (pos.getZ() - cam.z),
+				Bloom.anchor(ctx.poseStack(), ctx.submitNodeCollector(), lights, (float) (pos.getX() - cam.x), (float) (pos.getY() - cam.y), (float) (pos.getZ() - cam.z),
 					TextureSwapper.block(charge > 0 ? "respawn_anchor_top" : "respawn_anchor_top_off"), TextureSwapper.block("respawn_anchor_side" + charge), TextureSwapper.block("respawn_anchor_bottom"), strength);
 			}
-			lights.submit(ctx.commandQueue(), ctx.matrices());
+			lights.submit(ctx.submitNodeCollector(), ctx.poseStack());
 		});
 	}
 

@@ -30,13 +30,13 @@ final class NewsTest {
 		ctx.runOnClient(mc -> mc.options.glintStrength().set(1.0));
 		ctx.waitTicks(20);
 		shot("a0_hand");
-		ctx.runOnClient(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+		ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
 		ctx.waitTicks(10);
 		for (int i = 0; i < 6; i++) {
 			shot("a1_inventory_" + i);
 			ctx.waitTicks(25);
 		}
-		ctx.runOnClient(mc -> mc.setScreen(null));
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 
 		String sorted = System.getenv("TEXTURE_STYLES_TEST_FOLDER"), own = System.getenv("TEXTURE_STYLES_TEST_COLLECTION");
 		ctx.runOnClient(mc -> {
@@ -83,7 +83,7 @@ final class NewsTest {
 			shot("a4_eyes_" + i);
 		}
 		server.runCommand("item replace entity @a hotbar.0 with totem_of_undying");
-		ctx.runOnClient(mc -> mc.setScreen(null));
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		ctx.waitTicks(20);
 		shot("a5_totem_hand");
 
@@ -109,17 +109,17 @@ final class NewsTest {
 			totem.filter = -1;
 			totem.eyesOnly = false;
 			TextureSwapper.apply(Target.of("totem_of_undying"));
-			mc.setScreen(null);
+			mc.gui.setScreen(null);
 		});
 	}
 
 	private void open(String id) {
-		ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of(id))));
+		ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of(id))));
 		ctx.waitTicks(25);
 	}
 
 	private void wheel(double steps) {
-		ctx.runOnClient(mc -> mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, steps));
+		ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, steps));
 	}
 
 	private Object field(String name) {
@@ -127,7 +127,7 @@ final class NewsTest {
 			try {
 				var f = StyleScreen.class.getDeclaredField(name);
 				f.setAccessible(true);
-				return f.get(mc.screen);
+				return f.get(mc.gui.screen());
 			} catch (ReflectiveOperationException x) {
 				throw new RuntimeException(x);
 			}

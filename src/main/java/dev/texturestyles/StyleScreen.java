@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
@@ -78,7 +78,7 @@ public class StyleScreen extends UiScreen {
 	}
 
 	@Override
-	void body(GuiGraphics g, int mx, int my) {
+	void body(GuiGraphicsExtractor g, int mx, int my) {
 		fontLoaded = false;
 		layout();
 		int top = y + HEADER + (side > 0 ? 1 : BAR), bottom = y + h - FOOTER;
@@ -96,7 +96,7 @@ public class StyleScreen extends UiScreen {
 		bar(g, x + w - 6, top + 4, bottom - 4, scroll, maxScroll);
 		if (staged()) stage(g, mx, my, x + w - PAD - STAGE - 2, top + 7, STAGE, bottom - top - 14);
 
-		iconButton(g, PLUS, x + PAD, y + 5, 14, WHITE, tr("import"), mx, my, () -> minecraft.setScreen(new ImportScreen()));
+		iconButton(g, PLUS, x + PAD, y + 5, 14, WHITE, tr("import"), mx, my, () -> minecraft.gui.setScreen(new ImportScreen()));
 		logo(g, x + PAD + 20, y + 6, 12, 0xFFFFFFFF);
 		int searchW = w < 490 ? 90 : 120, sx = x + w - PAD - searchW;
 		field(g, search, sx, y + 5, searchW, 14);
@@ -105,7 +105,7 @@ public class StyleScreen extends UiScreen {
 		Shapes.box(g, sx - fw - 5, y + 5, fw, 14, 4, onlyFavorites ? Theme.tint(0xC07C5CE0) : fav ? Theme.tint(0xB04A4F68) : Theme.tint(0x80343849));
 		icon(g, STAR, sx - fw, y + 8.5F, YELLOW);
 		int favText = onlyFavorites ? Theme.onAccent() : WHITE;
-		g.drawString(font, tr("favorites"), sx - fw + 11, y + 8, favText, favText == WHITE);
+		g.text(font, tr("favorites"), sx - fw + 11, y + 8, favText, favText == WHITE);
 		hit(sx - fw - 5, y + 5, fw, 14, () -> {
 			onlyFavorites = !onlyFavorites;
 			scroll = 0;
@@ -117,8 +117,8 @@ public class StyleScreen extends UiScreen {
 		boolean gear = over(mx, my, gx, y + 5, gw, 14);
 		Shapes.box(g, gx, y + 5, gw, 14, 4, Theme.tint(gear ? 0xB04A4F68 : 0x80343849));
 		icon(g, GEAR, gx + 5, y + 8.5F, ACCENT);
-		g.drawString(font, settings, gx + 16, y + 8, WHITE);
-		hit(gx, y + 5, gw, 14, () -> minecraft.setScreen(new SettingsScreen()));
+		g.text(font, settings, gx + 16, y + 8, WHITE);
+		hit(gx, y + 5, gw, 14, () -> minecraft.gui.setScreen(new SettingsScreen()));
 
 		Component cosmetics = tr("cosmetics");
 		int cw = font.width(cosmetics) + 22, cx = gx - cw - 5;
@@ -131,9 +131,9 @@ public class StyleScreen extends UiScreen {
 		boolean cape = over(mx, my, cx, y + 5, cw, 14);
 		Shapes.box(g, cx, y + 5, cw, 14, 4, Theme.tint(cape ? 0xB04A4F68 : 0x80343849));
 		icon(g, CAPE, cx + 5, y + 8.5F, ACCENT);
-		if (!tight) g.drawString(font, cosmetics, cx + 16, y + 8, WHITE);
+		if (!tight) g.text(font, cosmetics, cx + 16, y + 8, WHITE);
 		else if (cape) tip(cosmetics);
-		hit(cx, y + 5, cw, 14, () -> minecraft.setScreen(new CosmeticsScreen()));
+		hit(cx, y + 5, cw, 14, () -> minecraft.gui.setScreen(new CosmeticsScreen()));
 		targets(g, mx, my);
 		g.fill(x + 1, top - 1, x + w - 1, top, 0x28FFFFFF);
 		if (side > 0) {
@@ -141,7 +141,7 @@ public class StyleScreen extends UiScreen {
 			bar(g, x + side - 5, top + 4, bottom - 4, tabScroll, maxTabScroll);
 		}
 		g.fill(x + 1, bottom, x + w - 1, bottom + 1, 0x28FFFFFF);
-		g.drawString(font, shorten(DISCORD, w - 100), x + PAD, bottom + 9, GREY);
+		g.text(font, shorten(DISCORD, w - 100), x + PAD, bottom + 9, GREY);
 		button(g, tr("done"), x + w - PAD - 64, bottom + 5, 64, 15, mx, my, true, this::onClose);
 	}
 
@@ -199,7 +199,7 @@ public class StyleScreen extends UiScreen {
 	}
 
 	/** The icons of all targets, at the side with their names. */
-	private void targets(GuiGraphics g, int mx, int my) {
+	private void targets(GuiGraphicsExtractor g, int mx, int my) {
 		boolean list = side > 0;
 		int top = y + HEADER + 1, bottom = y + h - FOOTER;
 		float rest = list ? Math.round((tabScroll - (int) tabScroll) / Shapes.pixel) * Shapes.pixel : 0;
@@ -233,9 +233,9 @@ public class StyleScreen extends UiScreen {
 				case "sky" -> skyIcon(g);
 				case "fonts" -> {
 					g.pose().scale(1.25F, 1.25F);
-					g.drawString(font, FONT_ICON, -font.width(FONT_ICON) / 2, -4, WHITE);
+					g.text(font, FONT_ICON, -font.width(FONT_ICON) / 2, -4, WHITE);
 				}
-				default -> g.renderItem(t.icon(), -8, -8);
+				default -> g.item(t.icon(), -8, -8);
 			}
 			g.pose().popMatrix();
 			if (!Styles.find(t, Config.of(t).style).isDefault()) Shapes.box(g, px + box - 4, iy, 4, 4, 2, 0xFF5BE38A);
@@ -249,8 +249,8 @@ public class StyleScreen extends UiScreen {
 			String name = tr("tab." + t.id).getString();
 			int tx = px + box + 5, room = ix + tabW - 5 - tx - (number.isEmpty() ? 0 : font.width(number) + 5);
 			String shown = shorten(name, room);
-			g.drawString(font, shown, tx, iy + 5, chosen || hover ? WHITE : GREY);
-			g.drawString(font, number, ix + tabW - 5 - font.width(number), iy + 5, DIM);
+			g.text(font, shown, tx, iy + 5, chosen || hover ? WHITE : GREY);
+			g.text(font, number, ix + tabW - 5 - font.width(number), iy + 5, DIM);
 			if (hover && !shown.equals(name)) tip(Component.literal(name));
 		}
 		if (under != hovered) {
@@ -267,7 +267,7 @@ public class StyleScreen extends UiScreen {
 	private static final String[] HEART = {"..##.##..", ".#rr#rr#.", "#rwrrrrr#", "#rrrrrrr#", "#drrrrrd#", ".#drrrd#.", "..#drd#..", "...#d#...", "....#...."};
 
 	/** Pixel heart: # outline, r red, d dark red, w white. */
-	private static void heart(GuiGraphics g) {
+	private static void heart(GuiGraphicsExtractor g) {
 		g.pose().scale(1.6F, 1.6F);
 		String[] layer = new String[HEART.length];
 		String parts = "#rdw";
@@ -282,7 +282,7 @@ public class StyleScreen extends UiScreen {
 			icon(g, layer, -4.5F, -4.5F, colors[p]);
 		}
 	}
-	private static void skyIcon(GuiGraphics g) {
+	private static void skyIcon(GuiGraphicsExtractor g) {
 		Shapes.box(g, -7.5F, -7.5F, 15, 15, 3, 0xFF3F7BEB, 0xFFA9D4FF);
 		Shapes.box(g, 1, -5.5F, 5, 5, 2.5F, 0xFFFFE36B);
 		Shapes.box(g, -5.5F, 1, 10, 4, 2, WHITE);
@@ -297,7 +297,7 @@ public class StyleScreen extends UiScreen {
 	}
 
 	/** The player with enchanted armor and buttons for every kind of armor, or the player holding up the shield. */
-	private void stage(GuiGraphics g, int mx, int my, int sx, int sy, int sw, int sh) {
+	private void stage(GuiGraphicsExtractor g, int mx, int my, int sx, int sy, int sw, int sh) {
 		Shapes.box(g, sx, sy, sw, sh, 6, Theme.tint(0x80323648), Theme.tint(0x80171923));
 		Shapes.frame(g, sx, sy, sw, sh, 6, 0.5F, 0x30FFFFFF);
 		if (target.id.equals("shield")) {
@@ -320,7 +320,7 @@ public class StyleScreen extends UiScreen {
 			g.pose().pushMatrix();
 			g.pose().translate(bx + (step - 1) / 2F, by + 8.5F);
 			g.pose().scale(0.9F, 0.9F);
-			g.renderItem(a.stack(1), -8, -8);
+			g.item(a.stack(1), -8, -8);
 			g.pose().popMatrix();
 			hit(bx, by, step - 1, 17, () -> {
 				Config.glintArmor(a.name().toLowerCase(Locale.ROOT));
@@ -333,7 +333,7 @@ public class StyleScreen extends UiScreen {
 	}
 
 	/** Draws the scrolling part and returns the y position below it. */
-	private int content(GuiGraphics g, int mx, int my, int cy) {
+	private int content(GuiGraphicsExtractor g, int mx, int my, int cy) {
 		int left = x + side + PAD, room = w - side - 2 * PAD - 4 - (staged() ? STAGE + 6 : 0), columns = Math.max(2, (room + GAP) / (CARD_W + GAP));
 		float cw = (room - GAP * (columns - 1)) / (float) columns;
 
@@ -359,7 +359,7 @@ public class StyleScreen extends UiScreen {
 			boolean show = Config.showRecent();
 			Component toggle = tr(show ? "hide" : "show");
 			int tw = font.width(toggle), tx = left + room - tw;
-			g.drawString(font, toggle, tx, cy, over(mx, my, tx, cy, tw, 10) ? WHITE : DIM);
+			g.text(font, toggle, tx, cy, over(mx, my, tx, cy, tw, 10) ? WHITE : DIM);
 			hit(tx, cy, tw, 10, () -> Config.showRecent(!show));
 			cy = heading(g, tr("recent").getString(), null, left, cy);
 			if (show) {
@@ -371,7 +371,7 @@ public class StyleScreen extends UiScreen {
 			cy = heading(g, tr("all").getString(), null, left, cy + 14);
 		}
 		if (styles.isEmpty()) {
-			g.drawCenteredString(font, tr("empty"), left + room / 2, cy + 12, GREY);
+			g.centeredText(font, tr("empty"), left + room / 2, cy + 12, GREY);
 			return cy + 34;
 		}
 		for (int i = 0; i < styles.size(); i++) {
@@ -392,7 +392,7 @@ public class StyleScreen extends UiScreen {
 		return Math.round(v * 100) + "%";
 	}
 
-	private int settings(GuiGraphics g, int left, int sy, int room, int mx, int my) {
+	private int settings(GuiGraphicsExtractor g, int left, int sy, int room, int mx, int my) {
 		boolean glow = target.canGlow(), size = target.canResize(), sky = target.shape == Target.Shape.SKY, eyes = target.hasEyes();
 		// Little room: everything gets a line of its own.
 		boolean narrow = room < 300;
@@ -417,7 +417,7 @@ public class StyleScreen extends UiScreen {
 		});
 		cy += 15;
 		if (eyes) {
-			g.drawString(font, shorten(tr("filter.eyes").getString(), sw - 24), a, cy, GREY);
+			g.text(font, shorten(tr("filter.eyes").getString(), sw - 24), a, cy, GREY);
 			toggle(g, a + sw - 18, cy - 1, cfg.eyesOnly, () -> {
 				cfg.eyesOnly = !cfg.eyesOnly;
 				colorsChanged();
@@ -429,7 +429,7 @@ public class StyleScreen extends UiScreen {
 			cy += 15;
 		}
 		if (glow) {
-			g.drawString(font, shorten(tr(target.isArmor() ? "glow.trims" : "glow." + target.id).getString(), sw - 24), a, cy, GREY);
+			g.text(font, shorten(tr(target.isArmor() ? "glow.trims" : "glow." + target.id).getString(), sw - 24), a, cy, GREY);
 			toggle(g, a + sw - 18, cy - 1, cfg.glow, () -> {
 				cfg.glow = !cfg.glow;
 				colorsChanged();
@@ -441,14 +441,14 @@ public class StyleScreen extends UiScreen {
 			});
 		}
 		if (sky) {
-			g.drawString(font, tr("sky.sun"), a, cy, GREY);
+			g.text(font, tr("sky.sun"), a, cy, GREY);
 			toggle(g, a + sw - 18, cy - 1, Config.skySun(), () -> Config.skySun(!Config.skySun()));
 		}
 		return sy + height;
 	}
 
 	/** Example text in the font of the style. Loading a font takes a moment, so only one per frame. */
-	private void sample(GuiGraphics g, Style s, int cx, int cy, int cw) {
+	private void sample(GuiGraphicsExtractor g, Style s, int cx, int cy, int cw) {
 		if (!Fonts.ready(s)) {
 			if (fontLoaded) return;
 			fontLoaded = true;
@@ -460,18 +460,18 @@ public class StyleScreen extends UiScreen {
 		g.pose().pushMatrix();
 		g.pose().translate(cx + cw / 2F, cy + 19);
 		g.pose().scale(k, k);
-		g.drawString(font, big, -font.width(big) / 2, 0, WHITE);
+		g.text(font, big, -font.width(big) / 2, 0, WHITE);
 		g.pose().popMatrix();
 		k = Math.min(1, (cw - 6) / (float) Math.max(1, font.width(small)));
 		g.pose().pushMatrix();
 		g.pose().translate(cx + cw / 2F, cy + 42);
 		g.pose().scale(k, k);
-		g.drawString(font, small, -font.width(small) / 2, 0, GREY);
+		g.text(font, small, -font.width(small) / 2, 0, GREY);
 		g.pose().popMatrix();
 	}
 
 	private boolean fontLoaded;
-	private void card(GuiGraphics g, Style s, int cx, int cy, int cw, int mx, int my) {
+	private void card(GuiGraphicsExtractor g, Style s, int cx, int cy, int cw, int mx, int my) {
 		Config.Entry cfg = Config.of(target);
 		boolean hover = over(mx, my, cx, cy, cw, CARD_H), selected = Styles.find(target, cfg.style).id().equals(s.id());
 		Shapes.box(g, cx, cy, cw, CARD_H, 6, Theme.card(selected ? 0x906A54B8 : hover ? 0x90474C66 : 0x70323648), Theme.card(selected ? 0x90352B62 : hover ? 0x902B2F42 : 0x70171923));
@@ -506,7 +506,7 @@ public class StyleScreen extends UiScreen {
 			Component badge = tr("own");
 			int tw = font.width(badge) + 6;
 			Shapes.box(g, left - 1, cy + 4, tw, 11, 3, 0xC03C6FA8);
-			g.drawString(font, badge, left + 2, cy + 6, WHITE);
+			g.text(font, badge, left + 2, cy + 6, WHITE);
 		}
 		boolean favorite = cfg.favorites.contains(s.id());
 		if (hover || favorite) {
@@ -515,7 +515,7 @@ public class StyleScreen extends UiScreen {
 				filter();
 			});
 		}
-		if (hover && target.canEdit()) iconButton(g, PEN, cx + cw - 30, cy + 4, 12, WHITE, tr("edit"), mx, my, () -> minecraft.setScreen(new EditorScreen(target, s)));
+		if (hover && target.canEdit()) iconButton(g, PEN, cx + cw - 30, cy + 4, 12, WHITE, tr("edit"), mx, my, () -> minecraft.gui.setScreen(new EditorScreen(target, s)));
 	}
 
 	@Override

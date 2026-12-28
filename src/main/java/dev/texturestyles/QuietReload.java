@@ -14,8 +14,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.AtlasManager;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.AtlasManager;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
@@ -69,7 +69,7 @@ public final class QuietReload {
 	}
 
 	static void tick(Minecraft mc) {
-		if (!wanted || job != null || mc.getOverlay() != null) return;
+		if (!wanted || job != null || mc.gui.overlay() != null) return;
 		wanted = false;
 		try {
 			start(mc);
@@ -133,20 +133,20 @@ public final class QuietReload {
 		Minecraft mc = Minecraft.getInstance();
 		((GuiRendererInvoker) ((GameRendererAccessor) mc.gameRenderer).texturestyles$guiRenderer()).texturestyles$invalidateItems();
 		if (mc.level == null) return;
-		if (j.moved) mc.levelRenderer.allChanged();
+		if (j.moved) mc.levelExtractor.allChanged();
 		else if (!blocks.isEmpty()) rebuild(mc, blocks);
 	}
 
 	/** Only the parts of the world that contain these blocks. The old look stays until the new one is ready. */
 	static void rebuild(Minecraft mc, Set<Identifier> blocks) {
-		int r = mc.options.getEffectiveRenderDistance() + 1, px = mc.gameRenderer.getMainCamera().blockPosition().getX() >> 4, pz = mc.gameRenderer.getMainCamera().blockPosition().getZ() >> 4;
+		int r = mc.options.getEffectiveRenderDistance() + 1, px = mc.gameRenderer.mainCamera().blockPosition().getX() >> 4, pz = mc.gameRenderer.mainCamera().blockPosition().getZ() >> 4;
 		for (int x = px - r; x <= px + r; x++) {
 			for (int z = pz - r; z <= pz + r; z++) {
 				if (!(mc.level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false) instanceof LevelChunk chunk)) continue;
 				LevelChunkSection[] sections = chunk.getSections();
 				for (int i = 0; i < sections.length; i++) {
 					if (sections[i].hasOnlyAir() || !sections[i].maybeHas(s -> blocks.contains(BuiltInRegistries.BLOCK.getKey(s.getBlock())))) continue;
-					mc.levelRenderer.setSectionDirty(x, chunk.getSectionYFromSectionIndex(i), z);
+					mc.levelExtractor.setSectionDirty(x, chunk.getSectionYFromSectionIndex(i), z);
 				}
 			}
 		}
@@ -207,12 +207,12 @@ public final class QuietReload {
 			TextureAtlas blocks = manager.getAtlasOrThrow(AtlasIds.BLOCKS);
 			Map<Identifier, TextureAtlasSprite> before = blocks.texturesByName;
 			int w = blocks.width, h = blocks.height;
-			Map<Material, TextureAtlasSprite> fresh = results.joinAndUpload(), all = new HashMap<>(manager.materialLookup);
+			Map<SpriteId, TextureAtlasSprite> fresh = results.joinAndUpload(), all = new HashMap<>(manager.spriteLookup);
 			Set<Identifier> replaced = new java.util.HashSet<>();
 			for (AtlasManager.PendingStitch p : stitches) replaced.add(p.entry().atlas().location());
 			all.keySet().removeIf(m -> replaced.contains(m.atlasLocation()));
 			all.putAll(fresh);
-			manager.materialLookup = all;
+			manager.spriteLookup = all;
 			if (!load.contains(AtlasIds.BLOCKS)) return;
 			moved = blocks.width != w || blocks.height != h;
 			for (var e : before.entrySet()) {

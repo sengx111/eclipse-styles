@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -48,7 +48,7 @@ public class ImportScreen extends UiScreen {
 
 	@Override
 	public void onClose() {
-		minecraft.setScreen(new StyleScreen());
+		minecraft.gui.setScreen(new StyleScreen());
 	}
 
 	/** Opens a pack or picture and shows what is inside. */
@@ -127,24 +127,24 @@ public class ImportScreen extends UiScreen {
 	}
 
 	@Override
-	void body(GuiGraphics g, int mx, int my) {
-		g.drawString(font, title, x + PAD, y + 8, WHITE);
-		g.drawString(font, shorten(tr("import.sub").getString(), w - 40 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, DIM);
+	void body(GuiGraphicsExtractor g, int mx, int my) {
+		g.text(font, title, x + PAD, y + 8, WHITE);
+		g.text(font, shorten(tr("import.sub").getString(), w - 40 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, DIM);
 		g.fill(x + 1, y + HEADER, x + w - 1, y + HEADER + 1, 0x28FFFFFF);
 		int left = x + PAD, split = x + w * 55 / 100, bottom = y + h - 26;
 		if (opened == null) packList(g, mx, my, left, split - 8, bottom);
 		else contents(g, mx, my, left, split - 8, bottom);
 		ownList(g, mx, my, split + 4, x + w - PAD, bottom);
-		if (message != null) g.drawString(font, message, left, y + h - 17, ACCENT);
+		if (message != null) g.text(font, message, left, y + h - 17, ACCENT);
 		button(g, tr("back"), x + w - PAD - 64, y + h - 20, 64, 15, mx, my, false, this::onClose);
 	}
 
-	private void packList(GuiGraphics g, int mx, int my, int left, int right, int bottom) {
+	private void packList(GuiGraphicsExtractor g, int mx, int my, int left, int right, int bottom) {
 		int top = y + HEADER + 8, dw = right - left, dh = 74;
 		Shapes.box(g, left, top, dw, dh, 6, Theme.tint(0x70090A12));
 		dashes(g, left, top, dw, dh);
 		icon(g, DOWN, left + dw / 2F - 4.5F, top + 12, WHITE);
-		g.drawCenteredString(font, tr("import.drop"), left + dw / 2, top + 30, WHITE);
+		g.centeredText(font, tr("import.drop"), left + dw / 2, top + 30, WHITE);
 		button(g, tr("import.choose"), left + dw / 2 - 50, top + 48, 100, 15, mx, my, true, () -> chooseFile(Packs.folder(), "Pack (.zip, .png, .ttf)", this::open, "*.zip", "*.png", "*.ttf"));
 
 		int cy = top + dh + 9;
@@ -161,8 +161,8 @@ public class ImportScreen extends UiScreen {
 			boolean hover = over(mx, my, left, ry, dw - 7, ROW - 2);
 			Shapes.box(g, left, ry, dw - 7, ROW - 2, 4, hover ? Theme.tint(0xA04A4F6C) : Theme.tint(0x80292D3C));
 			String size = p.size() < 0 ? "" : p.size() < 1 << 20 ? Math.max(1, p.size() >> 10) + " KB" : String.format(Locale.ROOT, "%.1f MB", p.size() / 1048576F);
-			g.drawString(font, shorten(p.name(), dw - 34 - font.width(size)), left + 6, ry + 4, hover ? WHITE : GREY);
-			g.drawString(font, size, right - 13 - font.width(size), ry + 4, DIM);
+			g.text(font, shorten(p.name(), dw - 34 - font.width(size)), left + 6, ry + 4, hover ? WHITE : GREY);
+			g.text(font, size, right - 13 - font.width(size), ry + 4, DIM);
 			hit(left, ry, dw - 7, ROW - 2, () -> open(p.path()));
 		}
 		endClip(g);
@@ -170,12 +170,12 @@ public class ImportScreen extends UiScreen {
 	}
 
 	/** Small picture of a style. */
-	private void picture(GuiGraphics g, Target t, Style s, float cx, float cy) {
-		if (t.shape == Target.Shape.FONT) g.drawCenteredString(font, "Aa", (int) cx, (int) cy - 4, WHITE);
+	private void picture(GuiGraphicsExtractor g, Target t, Style s, float cx, float cy) {
+		if (t.shape == Target.Shape.FONT) g.centeredText(font, "Aa", (int) cx, (int) cy - 4, WHITE);
 		else Models.draw(g, t, models.get(t, s, false), cx, cy, 21, 0, false);
 	}
 
-	private static void dashes(GuiGraphics g, int dx, int dy, int dw, int dh) {
+	private static void dashes(GuiGraphicsExtractor g, int dx, int dy, int dw, int dh) {
 		for (int i = 8; i < dw - 8; i += 8) {
 			g.fill(dx + i, dy, dx + i + 4, dy + 1, Theme.tint(0xA0B9B4E8));
 			g.fill(dx + i, dy + dh - 1, dx + i + 4, dy + dh, Theme.tint(0xA0B9B4E8));
@@ -186,11 +186,11 @@ public class ImportScreen extends UiScreen {
 		}
 	}
 
-	private void contents(GuiGraphics g, int mx, int my, int left, int right, int bottom) {
+	private void contents(GuiGraphicsExtractor g, int mx, int my, int left, int right, int bottom) {
 		int cy = y + HEADER + 8, dw = right - left;
 		button(g, tr("cancel"), right - 52, cy - 3, 52, 14, mx, my, false, () -> opened = null);
 		cy = heading(g, shorten(opened.toUpperCase(Locale.ROOT), dw - 70), null, left, cy);
-		g.drawString(font, shorten(tr(found.isEmpty() ? "import.none" : "import.found", found.size()).getString(), dw), left, cy, DIM);
+		g.text(font, shorten(tr(found.isEmpty() ? "import.none" : "import.found", found.size()).getString(), dw), left, cy, DIM);
 		cy += 13;
 		if (found.isEmpty()) return;
 		button(g, tr("all"), left, cy, 36, 13, mx, my, false, () -> ticked.addAll(found));
@@ -210,8 +210,8 @@ public class ImportScreen extends UiScreen {
 			if (on) icon(g, CHECK, rx + 7.5F, ry + 9, Theme.onAccent());
 			picture(g, f.target(), f.style(), rx + 30, ry + 12);
 			String count = "" + (f.style().images().size() + f.style().models().size());
-			g.drawString(font, shorten(f.target().name().getString(), cw - 54 - font.width(count)), rx + 44, ry + 8, WHITE);
-			g.drawString(font, count, rx + cw - 6 - font.width(count), ry + 8, DIM);
+			g.text(font, shorten(f.target().name().getString(), cw - 54 - font.width(count)), rx + 44, ry + 8, WHITE);
+			g.text(font, count, rx + cw - 6 - font.width(count), ry + 8, DIM);
 			if (hover) tip(Component.literal(f.name()));
 			hit(rx, ry, cw, row - 4, () -> {
 				if (!ticked.remove(f)) ticked.add(f);
@@ -222,10 +222,10 @@ public class ImportScreen extends UiScreen {
 		if (!ticked.isEmpty()) button(g, tr("import.go", ticked.size()), left, bottom - 18, dw, 17, mx, my, true, this::importTicked);
 	}
 
-	private void ownList(GuiGraphics g, int mx, int my, int left, int right, int bottom) {
+	private void ownList(GuiGraphicsExtractor g, int mx, int my, int left, int right, int bottom) {
 		int cy = heading(g, tr("import.own").getString().toUpperCase(Locale.ROOT), Component.literal("" + own.size()), left, y + HEADER + 8), dw = right - left - 7, row = 27;
 		g.fill(left - 7, y + HEADER + 8, left - 6, bottom, 0x22FFFFFF);
-		if (own.isEmpty()) g.drawString(font, shorten(tr("import.empty").getString(), dw), left, cy + 2, DIM);
+		if (own.isEmpty()) g.text(font, shorten(tr("import.empty").getString(), dw), left, cy + 2, DIM);
 		ownScroll = Mth.clamp(ownScroll, 0, Math.max(0, own.size() * row - (bottom - cy)));
 		clip(g, left, cy, right, bottom);
 		for (int i = 0; i < own.size(); i++) {
@@ -235,8 +235,8 @@ public class ImportScreen extends UiScreen {
 			Shapes.box(g, left, ry, dw, row - 3, 5, Theme.tint(0x80292D3C));
 			picture(g, o.target, o.style, left + 14, ry + 12);
 			boolean ask = (o.target.id + "/" + o.style.id()).equals(deleting);
-			g.drawString(font, shorten(o.style.name().getString(), dw - 50), left + 28, ry + 3, WHITE);
-			g.drawString(font, ask ? tr("import.sure") : o.target.name(), left + 28, ry + 13, ask ? RED : DIM);
+			g.text(font, shorten(o.style.name().getString(), dw - 50), left + 28, ry + 3, WHITE);
+			g.text(font, ask ? tr("import.sure") : o.target.name(), left + 28, ry + 13, ask ? RED : DIM);
 			iconButton(g, CROSS, left + dw - 18, ry + 6, 12, ask ? RED : GREY, tr("delete"), mx, my, () -> delete(o));
 		}
 		endClip(g);

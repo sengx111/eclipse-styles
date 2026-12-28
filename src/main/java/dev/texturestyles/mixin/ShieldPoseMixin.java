@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.texturestyles.Previews;
 import dev.texturestyles.ShieldPose;
-import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
@@ -29,7 +29,7 @@ public abstract class ShieldPoseMixin {
 		boolean up = Previews.using || holder != null && holder.isUsingItem() && holder.getUseItem() == stack;
 		ItemTransform own = ShieldPose.get(context, up);
 		if (own == null) return;
-		layer.setTransform(own);
+		layer.setItemTransform(own);
 		state.appendModelIdentityElement(own);
 	}
 }

@@ -1,6 +1,6 @@
 package dev.texturestyles;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
@@ -39,13 +39,13 @@ public class CosmeticsScreen extends UiScreen {
 
 	@Override
 	public void onClose() {
-		minecraft.setScreen(new StyleScreen());
+		minecraft.gui.setScreen(new StyleScreen());
 	}
 
 	@Override
-	void body(GuiGraphics g, int mx, int my) {
-		g.drawString(font, title, x + PAD, y + 8, WHITE);
-		g.drawString(font, shorten(tr("cosmetics.sub").getString(), w - STAGE - 50 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, DIM);
+	void body(GuiGraphicsExtractor g, int mx, int my) {
+		g.text(font, title, x + PAD, y + 8, WHITE);
+		g.text(font, shorten(tr("cosmetics.sub").getString(), w - STAGE - 50 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, DIM);
 		g.fill(x + 1, y + HEADER, x + w - 1, y + HEADER + 1, 0x28FFFFFF);
 		int left = x + PAD, room = w - 2 * PAD - STAGE - 8, top = y + HEADER + 1, bottom = y + h - 26, tab = left;
 		int count = Cosmetics.Slot.values().length;
@@ -83,7 +83,7 @@ public class CosmeticsScreen extends UiScreen {
 			int foot = slot == null ? 22 : 0;
 			Mannequin.cosmetics(g, Config.cosmetics(), px(sx + 2), px(sy + 3), px(sx + STAGE - 2), px(sy + sh - 3 - foot), turn, false);
 			if (slot == null) {
-				g.drawString(font, tr("cosmetics.bundles.wings"), sx + 9, sy + sh - 15, GREY);
+				g.text(font, tr("cosmetics.bundles.wings"), sx + 9, sy + sh - 15, GREY);
 				toggle(g, sx + STAGE - 27, sy + sh - 16, Config.bundleWings(), () -> {
 					int worn = whole();
 					Config.bundleWings(!Config.bundleWings());
@@ -104,13 +104,13 @@ public class CosmeticsScreen extends UiScreen {
 	}
 
 	/** Normal height next to the chosen one, with a line to compare, and the settings of halos. */
-	private void halo(GuiGraphics g, int sx, int sy, int sh, int mx, int my, float turn) {
+	private void halo(GuiGraphicsExtractor g, int sx, int sy, int sh, int mx, int my, float turn) {
 		long worn = Config.cosmetics();
 		if (slot.get(worn) == 0) worn = slot.with(worn, 1);
 		int half = STAGE / 2, top = sy + 16, bottom = sy + sh - 44, height = Cosmetics.height(worn);
 		for (int i = 0; i < 2; i++) {
 			Component name = tr(i == 0 ? "cosmetics.normal" : "cosmetics.yours");
-			g.drawString(font, name, sx + half * i + (half - font.width(name)) / 2, sy + 6, i == 0 ? GREY : WHITE);
+			g.text(font, name, sx + half * i + (half - font.width(name)) / 2, sy + 6, i == 0 ? GREY : WHITE);
 			Mannequin.height(g, i == 0 ? Cosmetics.withHeight(worn, 0) : worn, px(sx + half * i + 2), px(top), px(sx + half * (i + 1) - 1), px(bottom), turn);
 		}
 		g.fill(sx + half, sy + 6, sx + half + 1, bottom, 0x28FFFFFF);
@@ -126,7 +126,7 @@ public class CosmeticsScreen extends UiScreen {
 		return Math.round(menu * scale);
 	}
 
-	private void card(GuiGraphics g, int design, int cx, int cy, int cw, int mx, int my) {
+	private void card(GuiGraphicsExtractor g, int design, int cx, int cy, int cw, int mx, int my) {
 		long worn = Config.cosmetics();
 		boolean on = slot != null ? slot.get(worn) == design : design == 0 ? Cosmetics.nothing(worn) : whole() == design, hover = over(mx, my, cx, cy, cw, CARD_H);
 		Shapes.box(g, cx, cy, cw, CARD_H, 6, Theme.card(on ? 0x906A54B8 : hover ? 0x90474C66 : 0x70323648), Theme.card(on ? 0x90352B62 : hover ? 0x902B2F42 : 0x70171923));
@@ -152,7 +152,7 @@ public class CosmeticsScreen extends UiScreen {
 		}
 		if (on) icon(g, CHECK, cx + 5, cy + 6, WHITE);
 		String name = shorten(Cosmetics.name(design).getString(), cw - 6);
-		g.drawString(font, name, (int) (mid - font.width(name) / 2F), text, on || hover ? WHITE : GREY);
+		g.text(font, name, (int) (mid - font.width(name) / 2F), text, on || hover ? WHITE : GREY);
 	}
 
 	@Override

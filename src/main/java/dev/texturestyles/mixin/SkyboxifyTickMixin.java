@@ -16,6 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class SkyboxifyTickMixin {
 	@Inject(method = "tick", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
 	private void texturestyles$notWhileLoading(CallbackInfo ci) {
-		if (Minecraft.getInstance().getOverlay() != null) ci.cancel();
+		if (Minecraft.getInstance().gui.overlay() != null) ci.cancel();
 	}
 }

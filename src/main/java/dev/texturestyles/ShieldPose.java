@@ -6,7 +6,7 @@ import com.google.gson.JsonParser;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;

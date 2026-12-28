@@ -8,7 +8,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -146,7 +146,7 @@ public final class Models {
 	/** Same calculation as the glint shader of the game, with the texture positions of the armor model. */
 	private static Img shine(Img item, Img glint, boolean leather) {
 		int size = GLINT_SIZE;
-		Matrix4f move = net.minecraft.client.renderer.rendertype.TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING.getMatrix();
+		Matrix4f move = net.minecraft.client.renderer.rendertype.TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING.createMatrix();
 		float strength = Minecraft.getInstance().options.glintStrength().get().floatValue();
 		int[] out = new int[size * size];
 		float[] q = new float[4];
@@ -257,7 +257,7 @@ public final class Models {
 	}
 
 	/** Draws the model that fits the target. turn is an angle, moving = crystal in motion. */
-	public static void draw(GuiGraphics g, Target t, Skin s, float cx, float cy, float size, float turn, boolean flat) {
+	public static void draw(GuiGraphicsExtractor g, Target t, Skin s, float cx, float cy, float size, float turn, boolean flat) {
 		if (s == null || t.shape == Target.Shape.FONT) return;
 		Shapes.Mesh m = new Shapes.Mesh();
 		if (s.parts == STAGES.length && t.id.equals(CRACKS)) {
@@ -301,7 +301,7 @@ public final class Models {
 	}
 
 	/** Square of blocks. cx, cy is the middle of its surface, size the width of one block. */
-	static void ground(GuiGraphics g, Skin s, float cx, float cy, float size, int blocks, float tilt, float yaw) {
+	static void ground(GuiGraphicsExtractor g, Skin s, float cx, float cy, float size, int blocks, float tilt, float yaw) {
 		Shapes.Mesh out = new Shapes.Mesh();
 		Matrix4f view = new Matrix4f().translate(cx, cy, 0).scale(size, -size, size).rotateX(tilt).rotateY(yaw);
 		for (int i = 0; i < blocks * blocks; i++) {

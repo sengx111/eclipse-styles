@@ -2,10 +2,8 @@ package dev.texturestyles;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.client.model.geom.builders.UVPair;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 /**
@@ -20,18 +18,16 @@ public final class Glints {
 
 	private Glints() {}
 
-	public static List<BakedQuad> quads(List<BakedQuad> quads) {
+	public static BakedQuad quad(BakedQuad q) {
 		if (QUADS.size() > MAX) QUADS.clear();
-		List<BakedQuad> out = new ArrayList<>(quads.size());
-		for (BakedQuad q : quads) out.add(QUADS.computeIfAbsent(q, k -> scale((BakedQuad) k)));
-		return out;
+		return QUADS.computeIfAbsent(q, k -> scale((BakedQuad) k));
 	}
 
 	private static BakedQuad scale(BakedQuad q) {
-		TextureAtlasSprite s = q.sprite();
+		TextureAtlasSprite s = q.materialInfo().sprite();
 		float ku = ITEM / (s.getU1() - s.getU0()), kv = ITEM / (s.getV1() - s.getV0());
 		return new BakedQuad(q.position0(), q.position1(), q.position2(), q.position3(), scale(q.packedUV0(), s, ku, kv), scale(q.packedUV1(), s, ku, kv),
-			scale(q.packedUV2(), s, ku, kv), scale(q.packedUV3(), s, ku, kv), q.tintIndex(), q.direction(), s, q.shade(), q.lightEmission());
+			scale(q.packedUV2(), s, ku, kv), scale(q.packedUV3(), s, ku, kv), q.direction(), q.materialInfo());
 	}
 
 	private static long scale(long uv, TextureAtlasSprite s, float ku, float kv) {

@@ -78,7 +78,7 @@ final class DuoTest {
 			var server = world.getServer();
 			server.runOnServer(s -> {
 				s.setUsesAuthentication(false);
-				if (!((net.minecraft.client.server.IntegratedServer) s).publishServer(GameType.CREATIVE, true, PORT)) throw new AssertionError("Failed: open to LAN");
+				if (!((net.minecraft.client.server.IntegratedServer) s).publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, GameType.CREATIVE, true, PORT)) throw new AssertionError("Failed: open to LAN");
 			});
 			server.runCommand("setworldspawn 2000 -60 0");
 			server.runCommand("tp @a 0.5 -60 0.5");

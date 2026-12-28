@@ -126,7 +126,7 @@ final class JarTest {
 			}
 			check(JarPacks.styles(Target.of("end_crystal")).get(0).images().size() == 2, "crystal and its item");
 			check(JarPacks.styles(Target.of("totem_of_undying")).get(0).id().equals("jar/Model P\u00E4ck"), "name with umlaut");
-			mc.setScreen(StyleScreen.forTarget(Target.of("totem_of_undying")));
+			mc.gui.setScreen(StyleScreen.forTarget(Target.of("totem_of_undying")));
 		});
 		ctx.waitTicks(20);
 		ctx.takeScreenshot("81_menu");
@@ -221,7 +221,7 @@ final class JarTest {
 		ctx.waitFor(mc -> found[0].isDone(), 2400);
 		ctx.runOnClient(mc -> System.out.println("PACK sorted twins " + Target.ALL.stream().mapToLong(t -> dev.texturestyles.Collection.styles(t).stream().filter(s -> dev.texturestyles.Twins.hidden(t, s)).count()).sum()));
 		for (String id : List.of("end_crystal", "respawn_anchor", "netherite_sword", "totem_of_undying", "sky", "shield")) {
-			ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of(id))));
+			ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of(id))));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("90_" + id);
 		}
@@ -314,7 +314,7 @@ final class JarTest {
 			ctx.takeScreenshot("94_colors_" + no);
 		}
 		for (String id : List.of("grass_block", "snow", "stone", "deepslate")) {
-			ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of(id))));
+			ctx.runOnClient(mc -> mc.gui.setScreen(StyleScreen.forTarget(Target.of(id))));
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("95_" + id);
 		}
@@ -393,17 +393,17 @@ final class JarTest {
 
 	private void close() {
 		// Like the player does it.
-		ctx.runOnClient(mc -> mc.setScreen(new StyleScreen()));
+		ctx.runOnClient(mc -> mc.gui.setScreen(new StyleScreen()));
 		ctx.waitTicks(3);
 		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
 		long start = System.currentTimeMillis();
 		for (int i = 0; i < 1200; i++) {
 			ctx.waitTick();
-			check(ctx.computeOnClient(mc -> mc.getOverlay() == null), "no loading screen");
+			check(ctx.computeOnClient(mc -> mc.gui.overlay() == null), "no loading screen");
 			if (i > 1 && !ctx.computeOnClient(mc -> dev.texturestyles.QuietReload.busy())) break;
 		}
 		System.out.println("PACK quiet " + (System.currentTimeMillis() - start) + " ms");
-		ctx.waitFor(mc -> mc.getOverlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
+		ctx.waitFor(mc -> mc.gui.overlay() == null && !dev.texturestyles.QuietReload.busy(), 1200);
 		ctx.waitTicks(20);
 	}
 

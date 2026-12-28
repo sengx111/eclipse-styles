@@ -2,12 +2,12 @@ package dev.texturestyles;
 
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -61,7 +61,11 @@ public final class Previews {
 	private static ItemEntityRenderState item(ItemStack stack) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return null;
-		if (entity == null || entity.level() != mc.level) entity = new ItemEntity(mc.level, 0, 0, 0, stack);
+		if (entity == null || entity.level() != mc.level) {
+			entity = new ItemEntity(mc.level, 0, 0, 0, stack);
+			// Never part of the world, but the game wants a number.
+			entity.setId(-271828);
+		}
 		if (entity.getItem() != stack) entity.setItem(stack);
 		if (!(mc.getEntityRenderDispatcher().getRenderer(entity) instanceof ItemEntityRenderer renderer)) return null;
 		Dropped s = new Dropped();
@@ -81,7 +85,7 @@ public final class Previews {
 	/**
 	 * blocks = width of the ground, itemX = distance of the item from the middle in blocks. Takes menu units.
 	 */
-	static void scene(GuiGraphics g, Models models, float scale, int sx, int sy, int sw, int sh, int blocks, boolean player, ItemStack stack, float itemX) {
+	static void scene(GuiGraphicsExtractor g, Models models, float scale, int sx, int sy, int sw, int sh, int blocks, boolean player, ItemStack stack, float itemX) {
 		float size = Math.min(sw / (blocks * 1.5F), sh / (player ? 3.2F : 2.4F)), ox = sx + sw / 2F, oy = sy + sh * (player ? 0.68F : 0.55F);
 		Models.Skin grass = models.get(Target.of("grass_block"), Styles.find(Target.of("grass_block"), "default"), false);
 		if (grass != null) Models.ground(g, grass, ox, oy, size, blocks, (float) Math.toRadians(TILT), (float) Math.toRadians(YAW));
@@ -92,7 +96,7 @@ public final class Previews {
 		Quaternionf turn = new Quaternionf().rotateZ((float) Math.PI).mul(tilt);
 		if (player) {
 			AvatarRenderState s = Mannequin.state(null, YAW, false, false);
-			if (s != null) g.submitEntityRenderState(s, size * scale, new Vector3f(-itemX, up, 0), turn, tilt, x0, y0, x1, y1);
+			if (s != null) g.entity(s, size * scale, new Vector3f(-itemX, up, 0), turn, tilt, x0, y0, x1, y1);
 		}
 		ItemEntityRenderState d = item(stack);
 		if (d == null) return;
@@ -106,6 +110,6 @@ public final class Previews {
 			}
 			shade(d.shadowPieces);
 		}
-		g.submitEntityRenderState(d, size * scale, new Vector3f(itemX, up, 0), turn, tilt, x0, y0, x1, y1);
+		g.entity(d, size * scale, new Vector3f(itemX, up, 0), turn, tilt, x0, y0, x1, y1);
 	}
 }
