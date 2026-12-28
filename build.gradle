@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
 }
 
 loom { accessWidenerPath = file('src/main/resources/texturestyles.accesswidener') }
@@ -20,14 +20,17 @@ fabricApi {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
 // Two games at once, see DuoTest.
 if (System.getenv("TEXTURE_STYLES_DUO") == "guest") {
     afterEvaluate { loom.runs.named("clientGameTest") { programArgs "--username", "Guest" } }
+}
+
+if (System.getenv("TEXTURE_STYLES_VULKAN") != null) {
+    afterEvaluate { loom.runs.named("clientGameTest") { programArgs "--graphicsBackend", "VULKAN" } }
 }
 
 // Test together with other mods: paths separated by ;
@@ -40,6 +43,7 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
+    options.release = 25
+    options.compilerArgs << '-Xmaxerrs' << '2000'
     options.encoding = 'UTF-8'
 }

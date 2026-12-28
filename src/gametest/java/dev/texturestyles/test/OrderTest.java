@@ -257,7 +257,7 @@ final class OrderTest {
 		check(ours("models/item/totem_of_undying.json") == 0, "a pure position in the hand is kept");
 		check(model("item/ender_pearl", "elements"), "things without a style keep the look of the pack");
 		ctx.waitTicks(40);
-		Path picture = ctx.takeScreenshot("b4_styles_above");
+		Path picture = Shots.take(ctx, "b4_styles_above");
 		try {
 			BufferedImage img = ImageIO.read(picture.toFile());
 			int c = img.getRGB(img.getWidth() / 2, img.getHeight() / 8);
@@ -340,7 +340,7 @@ final class OrderTest {
 	}
 
 	private void shot(String name) {
-		ctx.takeScreenshot(name);
+		Shots.take(ctx, name);
 	}
 
 	private static void check(boolean ok, String what) {

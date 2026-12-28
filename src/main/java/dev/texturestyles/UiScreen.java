@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -62,7 +62,7 @@ abstract class UiScreen extends Screen {
 	}
 
 	/** Draws the content of the window. */
-	abstract void body(GuiGraphics g, int mx, int my);
+	abstract void body(GuiGraphicsExtractor g, int mx, int my);
 
 	/** amount may be a small part of one step, see glide. */
 	void wheel(double mx, double my, double amount) {}
@@ -118,13 +118,13 @@ abstract class UiScreen extends Screen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		// No blur and only a little shade: you should see your change in the world right away.
 		g.fill(0, 0, width, height, Math.round(0x38 * Math.min(1, (100 - Config.transparency()) / 60)) << 24);
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
 		// The window has its own size and does not grow with the GUI scale of the game.
 		int real = Math.max(1, Math.round(minecraft.getWindow().getHeight() / 480F));
 		scale = real / (float) minecraft.getWindow().getGuiScale();
@@ -171,26 +171,26 @@ abstract class UiScreen extends Screen {
 			int tw = font.width(tooltip) + 10, tx = Mth.clamp(mx + 8, 2, vw - tw - 2), ty = Math.min(my + 12, vh - 18);
 			Shapes.box(g, tx, ty, tw, 15, 4, Theme.tint(0xF60C0D14));
 			Shapes.frame(g, tx, ty, tw, 15, 4, 0.5F, Theme.tint(0x70B9B4E8));
-			g.drawString(font, tooltip, tx + 5, ty + 4, WHITE);
+			g.text(font, tooltip, tx + 5, ty + 4, WHITE);
 		}
 		g.pose().popMatrix();
 	}
 
 	/** Name of the mod above the window. */
-	private void banner(GuiGraphics g) {
+	private void banner(GuiGraphicsExtractor g) {
 		Component name = Component.literal("Eclipse Styles").withStyle(s -> s.withFont(Fonts.VANILLA)), by = Component.literal("by sengx & zynkk_").withStyle(s -> s.withFont(Fonts.VANILLA));
 		g.pose().pushMatrix();
 		g.pose().translate(x + w / 2F, y - TITLE + 2);
 		g.pose().scale(2, 2);
-		g.drawString(font, name, -font.width(name) / 2, 0, WHITE);
+		g.text(font, name, -font.width(name) / 2, 0, WHITE);
 		g.pose().popMatrix();
-		g.drawString(font, by, x + (w - font.width(by)) / 2, y - 11, 0xFFD0D3DE);
+		g.text(font, by, x + (w - font.width(by)) / 2, y - 11, 0xFFD0D3DE);
 	}
 
 	// ---- controls ----
 
 	/** Strip with all colors of the rainbow. */
-	static void hues(GuiGraphics g, float hx, float hy, float hw, float hh) {
+	static void hues(GuiGraphicsExtractor g, float hx, float hy, float hw, float hh) {
 		Shapes.Mesh m = new Shapes.Mesh();
 		for (int i = 0; i < 24; i++) {
 			int a = 0xFF000000 | Mth.hsvToRgb(i / 24F, 0.9F, 1), b = 0xFF000000 | Mth.hsvToRgb((i + 1) % 24 / 24F, 0.9F, 1);
@@ -201,7 +201,7 @@ abstract class UiScreen extends Screen {
 	}
 
 	/** Mark on a color strip. pos from 0 to 1. */
-	static void mark(GuiGraphics g, float hx, float hy, float hw, float hh, float pos) {
+	static void mark(GuiGraphicsExtractor g, float hx, float hy, float hw, float hh, float pos) {
 		Shapes.box(g, hx + pos * hw - 2, hy - 1.5F, 4, hh + 3, 2, 0xFF14151D);
 		Shapes.box(g, hx + pos * hw - 1, hy - 0.5F, 2, hh + 1, 1, WHITE);
 	}
@@ -209,13 +209,13 @@ abstract class UiScreen extends Screen {
 	private static final int[] FILTERS = {0xFF2A2A, 0xFF8A1E, 0xFFE93A, 0x2BD44A, 0x2CF0F0, 0x2F6BFF, 0x9A3CFF, 0xFF6AD0, 0xFFFFFF, 0x2A2A32};
 
 	/** One click colors everything: off, ready colors and a strip for all others. */
-	void filterRow(GuiGraphics g, int fx, int fy, int fw, int labelWidth, int mx, int my, int chosen, java.util.function.IntConsumer set) {
+	void filterRow(GuiGraphicsExtractor g, int fx, int fy, int fw, int labelWidth, int mx, int my, int chosen, java.util.function.IntConsumer set) {
 		colorRow(g, "filter", fx, fy, fw, labelWidth, mx, my, chosen, set);
 	}
 
 	/** chosen and set use -1 for the button with the cross. */
-	void colorRow(GuiGraphics g, String key, int fx, int fy, int fw, int labelWidth, int mx, int my, int chosen, java.util.function.IntConsumer set) {
-		g.drawString(font, tr(key), fx, fy, GREY);
+	void colorRow(GuiGraphicsExtractor g, String key, int fx, int fy, int fw, int labelWidth, int mx, int my, int chosen, java.util.function.IntConsumer set) {
+		g.text(font, tr(key), fx, fy, GREY);
 		int bx = fx + labelWidth, step = fw < 260 ? 0 : 13;
 		boolean off = over(mx, my, bx, fy - 1, 10, 10);
 		Shapes.box(g, bx, fy - 1, 10, 10, 3, Theme.tint(off ? 0xD0505672 : 0x90262A3A));
@@ -249,13 +249,13 @@ abstract class UiScreen extends Screen {
 	}
 
 	/** Everything until endClip is only visible and clickable between top and bottom. */
-	void clip(GuiGraphics g, int left, int top, int right, int bottom) {
+	void clip(GuiGraphicsExtractor g, int left, int top, int right, int bottom) {
 		g.enableScissor(left, top, right, bottom);
 		clipTop = top;
 		clipBottom = bottom;
 	}
 
-	void endClip(GuiGraphics g) {
+	void endClip(GuiGraphicsExtractor g) {
 		g.disableScissor();
 		clipTop = Integer.MIN_VALUE;
 		clipBottom = Integer.MAX_VALUE;
@@ -274,18 +274,18 @@ abstract class UiScreen extends Screen {
 		tooltip = text;
 	}
 
-	void button(GuiGraphics g, Component text, int bx, int by, int bw, int bh, int mx, int my, boolean primary, Runnable action) {
+	void button(GuiGraphicsExtractor g, Component text, int bx, int by, int bw, int bh, int mx, int my, boolean primary, Runnable action) {
 		boolean hover = over(mx, my, bx, by, bw, bh);
 		if (primary) Shapes.box(g, bx, by, bw, bh, 4, hover ? Theme.tint(0xFFB79DFF) : Theme.tint(0xFF9A7BF5), hover ? Theme.tint(0xFF9A7BF5) : Theme.tint(0xFF7C5CE0));
 		else Shapes.box(g, bx, by, bw, bh, 4, hover ? Theme.tint(0xB04A4F68) : Theme.tint(0x80343849));
 		if (!primary) Shapes.frame(g, bx, by, bw, bh, 4, 0.5F, hover ? 0x80FFFFFF : 0x30FFFFFF);
 		int color = primary ? Theme.onAccent() : WHITE;
-		g.drawString(font, text, bx + (bw - font.width(text)) / 2, by + (bh - 8) / 2 + 1, color, color == WHITE);
+		g.text(font, text, bx + (bw - font.width(text)) / 2, by + (bh - 8) / 2 + 1, color, color == WHITE);
 		hit(bx, by, bw, bh, action);
 	}
 
 	/** Small square button with a pixel icon. */
-	void iconButton(GuiGraphics g, String[] icon, int bx, int by, int size, int color, Component text, int mx, int my, Runnable action) {
+	void iconButton(GuiGraphicsExtractor g, String[] icon, int bx, int by, int size, int color, Component text, int mx, int my, Runnable action) {
 		boolean hover = over(mx, my, bx, by, size, size);
 		Shapes.box(g, bx, by, size, size, 3.5F, hover ? Theme.tint(0xD0505672) : Theme.tint(0x90262A3A));
 		icon(g, icon, bx + (size - icon[0].length()) / 2F, by + (size - icon.length) / 2F, color);
@@ -302,7 +302,7 @@ abstract class UiScreen extends Screen {
 	private static final net.minecraft.resources.Identifier LOGO = TextureStyles.id("textures/moon.png");
 
 	/** The moon is the logo of the mod. */
-	void logo(GuiGraphics g, float lx, float ly, float size, int color) {
+	void logo(GuiGraphicsExtractor g, float lx, float ly, float size, int color) {
 		new Shapes.Mesh().add(lx, ly, 0, 0, color).add(lx, ly + size, 0, 1, color).add(lx + size, ly + size, 1, 1, color).add(lx + size, ly, 1, 0, color)
 			.draw(g, minecraft.getTextureManager().getTexture(LOGO));
 	}
@@ -310,7 +310,7 @@ abstract class UiScreen extends Screen {
 	static final String[] CHECK = {"......#", ".....##", "#...##.", "##.##..", ".###...", "..#...."};
 	static final String[] DOWN = {"....#....", "....#....", "....#....", ".#..#..#.", "..#.#.#..", "...###...", "....#....", "#.......#", "#########"};
 
-	static void icon(GuiGraphics g, String[] rows, float ix, float iy, int color) {
+	static void icon(GuiGraphicsExtractor g, String[] rows, float ix, float iy, int color) {
 		Shapes.Mesh m = new Shapes.Mesh();
 		for (int r = 0; r < rows.length; r++) {
 			for (int c = 0; c < rows[r].length(); c++) {
@@ -321,14 +321,14 @@ abstract class UiScreen extends Screen {
 		m.draw(g, null);
 	}
 
-	void slider(GuiGraphics g, Component label, int sx, int sy, int sw, int labelWidth, float value, float min, float max, String text, Consumer<Float> set) {
+	void slider(GuiGraphicsExtractor g, Component label, int sx, int sy, int sw, int labelWidth, float value, float min, float max, String text, Consumer<Float> set) {
 		int bx = sx + labelWidth, bw = sw - labelWidth - 34;
-		g.drawString(font, label, sx, sy, GREY);
+		g.text(font, label, sx, sy, GREY);
 		float pos = bw * Mth.clamp((value - min) / (max - min), 0, 1);
 		Shapes.box(g, bx, sy + 2.5F, bw, 3, 1.5F, Theme.tint(0xFF3A3E50));
 		if (pos > 1) Shapes.box(g, bx, sy + 2.5F, pos, 3, 1.5F, Theme.tint(0xFF7C5CE0), ACCENT);
 		Shapes.box(g, bx + pos - 3, sy + 1, 6, 6, 3, WHITE);
-		g.drawString(font, text, sx + sw - font.width(text), sy, GREY);
+		g.text(font, text, sx + sw - font.width(text), sy, GREY);
 		float[] last = {value};
 		hit(bx - 3, sy - 2, bw + 6, 12, () -> dragging = m -> {
 			float v = Math.round((min + (max - min) * Mth.clamp((float) (m[0] - bx) / bw, 0, 1)) * 20) / 20F;
@@ -338,22 +338,22 @@ abstract class UiScreen extends Screen {
 		});
 	}
 
-	void toggle(GuiGraphics g, int tx, int ty, boolean on, Runnable action) {
+	void toggle(GuiGraphicsExtractor g, int tx, int ty, boolean on, Runnable action) {
 		Shapes.box(g, tx, ty, 18, 9, 4.5F, on ? Theme.tint(0xFF8E6DF0) : Theme.tint(0xFF3A3E50));
 		Shapes.box(g, on ? tx + 10 : tx + 1, ty + 1, 7, 7, 3.5F, on ? Theme.onAccent() : WHITE);
 		hit(tx - 2, ty - 2, 22, 13, action);
 	}
 
-	void field(GuiGraphics g, Field f, int fx, int fy, int fw, int fh) {
+	void field(GuiGraphicsExtractor g, Field f, int fx, int fy, int fw, int fh) {
 		boolean active = focused == f;
 		Shapes.box(g, fx, fy, fw, fh, 4, Theme.tint(0xA0090A10));
 		Shapes.frame(g, fx, fy, fw, fh, 4, 0.5F, active ? ACCENT : 0x38FFFFFF);
 		int ty = fy + (fh - 8) / 2 + 1;
-		if (f.text.isEmpty() && !active) g.drawString(font, f.hint, fx + 6, ty, DIM);
+		if (f.text.isEmpty() && !active) g.text(font, f.hint, fx + 6, ty, DIM);
 		else {
 			String shown = f.text;
 			while (font.width(shown) > fw - 16) shown = shown.substring(1);
-			g.drawString(font, shown + (active && System.currentTimeMillis() / 500 % 2 == 0 ? "_" : ""), fx + 6, ty, WHITE);
+			g.text(font, shown + (active && System.currentTimeMillis() / 500 % 2 == 0 ? "_" : ""), fx + 6, ty, WHITE);
 		}
 		hit(fx, fy, fw, fh, () -> focused = f);
 	}
@@ -362,15 +362,15 @@ abstract class UiScreen extends Screen {
 		return font.width(text) <= max ? text : font.plainSubstrByWidth(text, max - font.width("...")) + "...";
 	}
 
-	int heading(GuiGraphics g, String text, Component extra, int hx, int hy) {
+	int heading(GuiGraphicsExtractor g, String text, Component extra, int hx, int hy) {
 		Shapes.box(g, hx, hy, 2, 8, 1, ACCENT);
-		g.drawString(font, text, hx + 6, hy, WHITE);
-		if (extra != null) g.drawString(font, extra, hx + 12 + font.width(text), hy, DIM);
+		g.text(font, text, hx + 6, hy, WHITE);
+		if (extra != null) g.text(font, extra, hx + 12 + font.width(text), hy, DIM);
 		return hy + 14;
 	}
 
 	/** Scroll bar at the right edge. */
-	static void bar(GuiGraphics g, int bx, int top, int bottom, double scroll, int max) {
+	static void bar(GuiGraphicsExtractor g, int bx, int top, int bottom, double scroll, int max) {
 		if (max <= 0) return;
 		int view = bottom - top, len = Math.max(14, view * view / (view + max));
 		Shapes.box(g, bx, top + (float) ((view - len) * scroll / max), 3, len, 1.5F, Theme.tint(0x70C9C4F0));

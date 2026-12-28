@@ -14,8 +14,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.AtlasManager;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.AtlasManager;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
@@ -207,12 +207,12 @@ public final class QuietReload {
 			TextureAtlas blocks = manager.getAtlasOrThrow(AtlasIds.BLOCKS);
 			Map<Identifier, TextureAtlasSprite> before = blocks.texturesByName;
 			int w = blocks.width, h = blocks.height;
-			Map<Material, TextureAtlasSprite> fresh = results.joinAndUpload(), all = new HashMap<>(manager.materialLookup);
+			Map<SpriteId, TextureAtlasSprite> fresh = results.joinAndUpload(), all = new HashMap<>(manager.spriteLookup);
 			Set<Identifier> replaced = new java.util.HashSet<>();
 			for (AtlasManager.PendingStitch p : stitches) replaced.add(p.entry().atlas().location());
 			all.keySet().removeIf(m -> replaced.contains(m.atlasLocation()));
 			all.putAll(fresh);
-			manager.materialLookup = all;
+			manager.spriteLookup = all;
 			if (!load.contains(AtlasIds.BLOCKS)) return;
 			moved = blocks.width != w || blocks.height != h;
 			for (var e : before.entrySet()) {

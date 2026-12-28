@@ -101,6 +101,7 @@ public final class Packs {
 				for (Tex tex : t.textures) {
 					if (t.shape == Target.Shape.SKY) break;
 					String file = textures.get(tex.packPath());
+					if (file == null) file = textures.get(tex.oldPackPath());
 					if (file == null && tex.zone() == Tex.Zone.CRYSTAL_MODEL) file = textures.get("textures/entity/endercrystal/endercrystal.png");
 					if (file == null) continue;
 					try (InputStream in = source.open(file)) {

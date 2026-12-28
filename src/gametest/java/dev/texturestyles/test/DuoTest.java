@@ -103,7 +103,7 @@ final class DuoTest {
 				await("seen" + step);
 			}
 			ctx.waitTicks(5);
-			ctx.takeScreenshot("80_duo_host");
+			Shots.take(ctx, "80_duo_host");
 			write("end");
 			ctx.waitTicks(60);
 		}

@@ -1,7 +1,7 @@
 package dev.texturestyles;
 
 import java.util.Locale;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -74,9 +74,9 @@ public class SettingsScreen extends UiScreen {
 	}
 
 	@Override
-	void body(GuiGraphics g, int mx, int my) {
-		g.drawString(font, title, x + PAD, y + 8, WHITE);
-		g.drawString(font, shorten(tr(page == null ? "settings.sub" : page.key()).getString(), w - 40 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, page == null ? DIM : GREY);
+	void body(GuiGraphicsExtractor g, int mx, int my) {
+		g.text(font, title, x + PAD, y + 8, WHITE);
+		g.text(font, shorten(tr(page == null ? "settings.sub" : page.key()).getString(), w - 40 - font.width(title)), x + PAD + 10 + font.width(title), y + 8, page == null ? DIM : GREY);
 		g.fill(x + 1, y + HEADER, x + w - 1, y + HEADER + 1, 0x28FFFFFF);
 		int left = x + PAD, room = w - 2 * PAD - 4 - (page == null || page.stage() == 0 ? 0 : page.stage() + 6), top = y + HEADER + 1, bottom = y + h - 26;
 		clip(g, x, top, x + w, bottom);
@@ -174,7 +174,7 @@ public class SettingsScreen extends UiScreen {
 	});
 
 	/** Any item of the game with its own size in the hand. */
-	private int itemSize(GuiGraphics g, int mx, int my, int left, int room, int cy, int bottom) {
+	private int itemSize(GuiGraphicsExtractor g, int mx, int my, int left, int room, int cy, int bottom) {
 		panel(g, left, cy, room, 50);
 		float size = Config.itemSize(chosen);
 		ItemStack stack = new ItemStack(chosen);
@@ -184,16 +184,16 @@ public class SettingsScreen extends UiScreen {
 		// The biggest size just fits into the box.
 		float k = 34 / 16F * Math.min(1, size / 3 + 0.12F);
 		g.pose().scale(k, k);
-		g.renderItem(stack, -8, -8);
+		g.item(stack, -8, -8);
 		g.pose().popMatrix();
-		g.drawString(font, shorten(stack.getHoverName().getString(), room - 60), left + 52, cy + 11, WHITE);
+		g.text(font, shorten(stack.getHoverName().getString(), room - 60), left + 52, cy + 11, WHITE);
 		slider(g, tr("item.size"), left + 52, cy + 29, room - 62, 40, size, 0.1F, 3, percent(size), v -> Config.itemSize(chosen, v));
 		cy += 56;
 		return picker(g, mx, my, left, room, cy, bottom, i -> Config.itemSize(i) != 1);
 	}
 
 	/** Search field and all items of the game. Changed ones get a dot. */
-	private int picker(GuiGraphics g, int mx, int my, int left, int room, int cy, int bottom, java.util.function.Predicate<Item> changed) {
+	private int picker(GuiGraphicsExtractor g, int mx, int my, int left, int room, int cy, int bottom, java.util.function.Predicate<Item> changed) {
 		if (all == null) all = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> i != Items.AIR).map(ItemStack::new).toList();
 		if (found == null) {
 			String q = search.text.trim().toLowerCase(Locale.ROOT);
@@ -211,24 +211,24 @@ public class SettingsScreen extends UiScreen {
 				Shapes.box(g, ix, iy, CELL, CELL, 4, Theme.tint(0x809A7BF5), Theme.tint(0x50604AB0));
 				Shapes.frame(g, ix, iy, CELL, CELL, 4, 0.5F, ACCENT);
 			} else if (hover) Shapes.box(g, ix, iy, CELL, CELL, 4, 0x40FFFFFF);
-			g.renderItem(s, ix + 2, iy + 2);
+			g.item(s, ix + 2, iy + 2);
 			if (changed.test(s.getItem())) Shapes.box(g, ix + CELL - 5, iy + 1, 4, 4, 2, 0xFF5BE38A);
 			hit(ix, iy, CELL, CELL, () -> chosen = s.getItem());
 			if (hover) tip(s.getHoverName());
 		}
-		if (found.isEmpty()) g.drawCenteredString(font, tr("item.none"), left + room / 2, cy + 12, GREY);
+		if (found.isEmpty()) g.centeredText(font, tr("item.none"), left + room / 2, cy + 12, GREY);
 		return cy + Math.max(2, (found.size() + columns - 1) / columns) * CELL + 6;
 	}
 
-	private int position(GuiGraphics g, int left, int room, int cy) {
+	private int position(GuiGraphicsExtractor g, int left, int room, int cy) {
 		Config.Items c = Config.items();
 		cy = hand(g, "main", left, room, cy, c.mainX, c.mainY, v -> c.mainX = v, v -> c.mainY = v);
 		cy = hand(g, "off", left, room, cy, c.offX, c.offY, v -> c.offX = v, v -> c.offY = v);
-		g.drawString(font, shorten(tr("item.position.note").getString(), room), left, cy, DIM);
+		g.text(font, shorten(tr("item.position.note").getString(), room), left, cy, DIM);
 		return cy + 16;
 	}
 
-	private int hand(GuiGraphics g, String key, int left, int room, int cy, float px, float py, java.util.function.Consumer<Float> setX, java.util.function.Consumer<Float> setY) {
+	private int hand(GuiGraphicsExtractor g, String key, int left, int room, int cy, float px, float py, java.util.function.Consumer<Float> setX, java.util.function.Consumer<Float> setY) {
 		cy = heading(g, tr("item.hand." + key).getString().toUpperCase(Locale.ROOT), null, left, cy) + 2;
 		panel(g, left, cy, room, 39);
 		slider(g, tr("item.x"), left + 9, cy + 8, room - 18, 80, px, -100, 100, Math.round(px) + "%", setX);
@@ -236,7 +236,7 @@ public class SettingsScreen extends UiScreen {
 		return cy + 49;
 	}
 
-	private int shadows(GuiGraphics g, int left, int room, int cy) {
+	private int shadows(GuiGraphicsExtractor g, int left, int room, int cy) {
 		Config.Items c = Config.items();
 		option(g, "item.shadow", left, cy, room, c.shadow, () -> c.shadow = !c.shadow);
 		cy += 40;
@@ -247,14 +247,14 @@ public class SettingsScreen extends UiScreen {
 		// The game itself can switch all shadows off, then this page cannot do anything.
 		if (c.shadow && !minecraft.options.entityShadows().get()) {
 			for (var line : font.split(tr("item.shadow.off"), room)) {
-				g.drawString(font, line, left, cy, YELLOW);
+				g.text(font, line, left, cy, YELLOW);
 				cy += 10;
 			}
 		}
 		return cy + 6;
 	}
 
-	private int dropped(GuiGraphics g, int mx, int my, int left, int room, int cy, int bottom) {
+	private int dropped(GuiGraphicsExtractor g, int mx, int my, int left, int room, int cy, int bottom) {
 		Config.Items c = Config.items();
 		int label = 62;
 		panel(g, left, cy, room, 23);
@@ -263,29 +263,29 @@ public class SettingsScreen extends UiScreen {
 		panel(g, left, cy, room, 40);
 		ItemStack stack = new ItemStack(chosen);
 		boolean own = Config.ownDropSize(chosen);
-		g.renderItem(stack, left + 7, cy + 4);
-		g.drawString(font, shorten(stack.getHoverName().getString(), room - 56), left + 28, cy + 8, WHITE);
+		g.item(stack, left + 7, cy + 4);
+		g.text(font, shorten(stack.getHoverName().getString(), room - 56), left + 28, cy + 8, WHITE);
 		// Back to the size of all others.
 		if (own) iconButton(g, CROSS, left + room - 19, cy + 5, 12, WHITE, tr("item.dropped.same"), mx, my, () -> Config.dropSize(chosen, null));
 		float size = Config.dropSize(chosen);
 		slider(g, tr("item.dropped.one"), left + 9, cy + 26, room - 18, label, size, 0.2F, 4, percent(size), v -> Config.dropSize(chosen, v));
 		return picker(g, mx, my, left, room, cy + 46, bottom, Config::ownDropSize);
 	}
-	private int facing(GuiGraphics g, int mx, int my, int left, int room, int cy) {
+	private int facing(GuiGraphicsExtractor g, int mx, int my, int left, int room, int cy) {
 		for (boolean face : new boolean[]{false, true}) {
 			boolean on = Config.items().facing == face, hover = over(mx, my, left, cy, room, 36);
 			Shapes.box(g, left, cy, room, 36, 6, Theme.tint(on ? 0x906A54B8 : hover ? 0x90474C66 : 0x70323648), Theme.tint(on ? 0x90352B62 : hover ? 0x902B2F42 : 0x70171923));
 			Shapes.frame(g, left, cy, room, 36, 6, on ? 1 : 0.5F, on ? ACCENT : hover ? 0x90FFFFFF : 0x26FFFFFF);
 			String key = face ? "item.facing.me" : "item.facing.normal";
-			g.drawString(font, tr(key), left + 9, cy + 8, WHITE);
-			g.drawString(font, shorten(tr(key + ".sub").getString(), room - 18), left + 9, cy + 20, on ? GREY : DIM);
+			g.text(font, tr(key), left + 9, cy + 8, WHITE);
+			g.text(font, shorten(tr(key + ".sub").getString(), room - 18), left + 9, cy + 20, on ? GREY : DIM);
 			hit(left, cy, room, 36, () -> Config.items().facing = face);
 			cy += 41;
 		}
 		return cy;
 	}
 
-	private void scene(GuiGraphics g, int sx, int sy, int sw, int sh) {
+	private void scene(GuiGraphicsExtractor g, int sx, int sy, int sw, int sh) {
 		Shapes.box(g, sx, sy, sw, sh, 6, Theme.tint(0x80323648), Theme.tint(0x80171923));
 		Shapes.frame(g, sx, sy, sw, sh, 6, 0.5F, 0x30FFFFFF);
 		clip(g, sx + 1, sy + 1, sx + sw - 1, sy + sh - 1);
@@ -294,13 +294,13 @@ public class SettingsScreen extends UiScreen {
 		endClip(g);
 	}
 
-	private int cosmetics(GuiGraphics g, int left, int room, int cy) {
+	private int cosmetics(GuiGraphicsExtractor g, int left, int room, int cy) {
 		option(g, "settings.cosmetics.own", left, cy, room, Config.showOwnCosmetics(), () -> Config.showOwnCosmetics(!Config.showOwnCosmetics()));
 		option(g, "settings.cosmetics.others", left, cy + 39, room, Config.showOtherCosmetics(), () -> Config.showOtherCosmetics(!Config.showOtherCosmetics()));
 		option(g, "settings.cosmetics.share", left, cy + 78, room, Config.shareCosmetics(), () -> Config.shareCosmetics(!Config.shareCosmetics()));
 		cy += 120;
 		for (var line : font.split(tr("settings.cosmetics.note"), room)) {
-			g.drawString(font, line, left, cy, DIM);
+			g.text(font, line, left, cy, DIM);
 			cy += 10;
 		}
 		return cy + 6;
@@ -334,12 +334,12 @@ public class SettingsScreen extends UiScreen {
 	}
 
 	/** Picture behind the menu. */
-	private int background(GuiGraphics g, int mx, int my, int left, int room, int cy) {
+	private int background(GuiGraphicsExtractor g, int mx, int my, int left, int room, int cy) {
 		if (pictures == null) pictures = Backgrounds.list();
 		panel(g, left, cy, room, 23);
 		slider(g, tr("background.blur"), left + 9, cy + 8, room - 18, 62, Config.backgroundBlur(), 0, 100, Math.round(Config.backgroundBlur()) + "%", v -> Config.backgroundBlur(Math.round(v)));
 		cy += 29;
-		g.drawString(font, shorten((message == null ? tr("background.hint") : message).getString(), room), left, cy, message == null ? DIM : RED);
+		g.text(font, shorten((message == null ? tr("background.hint") : message).getString(), room), left, cy, message == null ? DIM : RED);
 		cy += 14;
 		int columns = Math.max(3, (room + GAP) / (92 + GAP)), n = 0;
 		float cw = (room - GAP * (columns - 1)) / (float) columns;
@@ -355,7 +355,7 @@ public class SettingsScreen extends UiScreen {
 				Shapes.frame(g, bx, by, bw, ch, 4, on ? 1.5F : 0.5F, on ? ACCENT : hover ? 0x90FFFFFF : 0x40FFFFFF);
 				String[] sign = add ? PLUS : CROSS;
 				icon(g, sign, bx + (bw - sign[0].length()) / 2F, by + ch / 2F - 10, add ? WHITE : DIM);
-				g.drawCenteredString(font, shorten(tr(add ? "background.add" : "background.none").getString(), bw - 4), bx + bw / 2, by + ch / 2 + 3, on || hover ? WHITE : GREY);
+				g.centeredText(font, shorten(tr(add ? "background.add" : "background.none").getString(), bw - 4), bx + bw / 2, by + ch / 2 + 3, on || hover ? WHITE : GREY);
 				hit(bx, by, bw, ch, add ? () -> chooseFile(java.nio.file.Path.of(System.getProperty("user.home")), "PNG, JPG, GIF, BMP", this::add, "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp") : () -> Config.background(""));
 				continue;
 			}
@@ -389,7 +389,7 @@ public class SettingsScreen extends UiScreen {
 		return cy + (n + columns - 1) / columns * (ch + GAP);
 	}
 
-	private int tag(GuiGraphics g, int left, int room, int cy) {
+	private int tag(GuiGraphicsExtractor g, int left, int room, int cy) {
 		option(g, "settings.tag.display", left, cy, room, Config.eclipseTag(), () -> EclipseTag.set(!Config.eclipseTag()));
 		cy += 42;
 		if (minecraft.player != null) {
@@ -397,18 +397,18 @@ public class SettingsScreen extends UiScreen {
 			if (Config.eclipseTag()) name = EclipseTag.decorate(name);
 			int tw = font.width(name) + 12;
 			Shapes.box(g, left, cy, tw, 15, 3, 0xA0000000);
-			g.drawString(font, name, left + 6, cy + 4, WHITE);
+			g.text(font, name, left + 6, cy + 4, WHITE);
 			cy += 23;
 		}
 		for (var line : font.split(tr("settings.tag.note"), room)) {
-			g.drawString(font, line, left, cy, DIM);
+			g.text(font, line, left, cy, DIM);
 			cy += 10;
 		}
 		return cy + 6;
 	}
 
 	/** Boxes for all pages below the current one. */
-	private int overview(GuiGraphics g, int mx, int my, int left, int room, int cy) {
+	private int overview(GuiGraphicsExtractor g, int mx, int my, int left, int room, int cy) {
 		int bw = (room - GAP) / 2, n = 0;
 		for (Page p : Page.values()) {
 			if (p.parent != page) continue;
@@ -421,16 +421,16 @@ public class SettingsScreen extends UiScreen {
 			g.pose().pushMatrix();
 			g.pose().translate(bx + 23, by + 23);
 			g.pose().scale(1.5F, 1.5F);
-			g.renderItem(p.icon, -8, -8);
+			g.item(p.icon, -8, -8);
 			g.pose().popMatrix();
-			g.drawString(font, tr(p.key()), bx + 47, by + 13, WHITE);
-			g.drawString(font, shorten(tr(p.key() + ".sub").getString(), bw - 55), bx + 47, by + 26, DIM);
+			g.text(font, tr(p.key()), bx + 47, by + 13, WHITE);
+			g.text(font, shorten(tr(p.key() + ".sub").getString(), bw - 55), bx + 47, by + 26, DIM);
 			hit(bx, by, bw, BOX_H, () -> open(p));
 		}
 		return cy + (n + 1) / 2 * (BOX_H + GAP);
 	}
 
-	private int hitColor(GuiGraphics g, int mx, int my, int left, int room, int cy) {
+	private int hitColor(GuiGraphicsExtractor g, int mx, int my, int left, int room, int cy) {
 		cy = heading(g, tr("settings.hit").getString().toUpperCase(Locale.ROOT), null, left, cy) + 2;
 		panel(g, left, cy, room, 39);
 		int label = 62, color = Config.hitColor();
@@ -442,7 +442,7 @@ public class SettingsScreen extends UiScreen {
 	}
 
 	/** The player being hit again and again. */
-	private void stage(GuiGraphics g, int sx, int sy, int sh) {
+	private void stage(GuiGraphicsExtractor g, int sx, int sy, int sh) {
 		Shapes.box(g, sx, sy, STAGE, sh, 6, Theme.tint(0x80323648), Theme.tint(0x80171923));
 		Shapes.frame(g, sx, sy, STAGE, sh, 6, 0.5F, 0x30FFFFFF);
 		long now = net.minecraft.util.Util.getMillis();
@@ -450,7 +450,7 @@ public class SettingsScreen extends UiScreen {
 			now % 9000 / 9000F * 360, false, now % 1600 < 1000);
 	}
 
-	private int design(GuiGraphics g, int mx, int my, int left, int room, int cy) {
+	private int design(GuiGraphicsExtractor g, int mx, int my, int left, int room, int cy) {
 		cy = heading(g, tr("settings.color").getString().toUpperCase(Locale.ROOT), null, left, cy) + 2;
 		Theme[] all = Theme.values();
 		int columns = Math.max(3, (room + GAP) / (92 + GAP));
@@ -484,10 +484,10 @@ public class SettingsScreen extends UiScreen {
 		return cy + 40;
 	}
 
-	private void option(GuiGraphics g, String key, int left, int cy, int room, boolean on, Runnable action) {
+	private void option(GuiGraphicsExtractor g, String key, int left, int cy, int room, boolean on, Runnable action) {
 		panel(g, left, cy, room, 34);
-		g.drawString(font, tr(key), left + 9, cy + 7, WHITE);
-		g.drawString(font, shorten(tr(key + ".sub").getString(), room - 50), left + 9, cy + 19, DIM);
+		g.text(font, tr(key), left + 9, cy + 7, WHITE);
+		g.text(font, shorten(tr(key + ".sub").getString(), room - 50), left + 9, cy + 19, DIM);
 		toggle(g, left + room - 27, cy + 12, on, action);
 	}
 
@@ -496,18 +496,18 @@ public class SettingsScreen extends UiScreen {
 		scroll = net.minecraft.util.Mth.clamp(scroll - amount * 30, 0, maxScroll);
 	}
 
-	private static void panel(GuiGraphics g, int px, int py, int pw, int ph) {
+	private static void panel(GuiGraphicsExtractor g, int px, int py, int pw, int ph) {
 		Shapes.box(g, px, py, pw, ph, 6, Theme.tint(0x66090A12));
 		Shapes.frame(g, px, py, pw, ph, 6, 0.5F, 0x22FFFFFF);
 	}
 
-	private void swatch(GuiGraphics g, Theme t, int cx, int cy, int cw, int mx, int my) {
+	private void swatch(GuiGraphicsExtractor g, Theme t, int cx, int cy, int cw, int mx, int my) {
 		boolean chosen = t == Theme.current(), hover = over(mx, my, cx, cy, cw, CARD_H);
 		Shapes.box(g, cx, cy, cw, CARD_H, 6, Theme.tint(chosen ? 0x906A54B8 : hover ? 0x90474C66 : 0x70323648), Theme.tint(chosen ? 0x90352B62 : hover ? 0x902B2F42 : 0x70171923));
 		Shapes.frame(g, cx, cy, cw, CARD_H, 6, chosen ? 1 : 0.5F, chosen ? ACCENT : hover ? 0x90FFFFFF : 0x26FFFFFF);
 		Shapes.box(g, cx + 6, cy + 6, 12, 12, 6, t.sample());
 		Shapes.frame(g, cx + 6, cy + 6, 12, 12, 6, 0.5F, 0x60FFFFFF);
-		g.drawString(font, shorten(t.title().getString(), cw - 28), cx + 23, cy + 8, chosen || hover ? WHITE : GREY);
+		g.text(font, shorten(t.title().getString(), cw - 28), cx + 23, cy + 8, chosen || hover ? WHITE : GREY);
 		hit(cx, cy, cw, CARD_H, () -> Config.theme(t));
 	}
 }

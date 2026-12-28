@@ -12,7 +12,7 @@ By sengx & zynkk_. Formerly called Lunar styles.
 | 26.2 | `eclipse-styles-mc26.2-2.19.0.jar` | [mc-26.2](https://github.com/sengx111/eclipse-styles/tree/mc-26.2) |
 | 26.3 | `eclipse-styles-mc26.3-2.19.0.jar` | [mc-26.3](https://github.com/sengx111/eclipse-styles/tree/mc-26.3) |
 
-You also need Fabric Loader 0.17.0 or newer and the Fabric API for your version of Minecraft. All files are on the [release page](https://github.com/sengx111/eclipse-styles/releases/latest). This branch is the source code for Minecraft 1.21.11.
+You also need Fabric Loader 0.17.0 or newer and the Fabric API for your version of Minecraft. All files are on the [release page](https://github.com/sengx111/eclipse-styles/releases/latest). This branch is the source code for Minecraft 26.1.2.
 
 ## Is it safe?
 
@@ -28,7 +28,7 @@ You do not have to trust us, the complete source code is here.
 
 The SHA-256 of every file is on the [release page](https://github.com/sengx111/eclipse-styles/releases/latest).
 
-On Windows: `Get-FileHash eclipse-styles-mc1.21.11-2.19.0.jar`
+On Windows: `Get-FileHash eclipse-styles-mc26.1.2-2.19.0.jar`
 
 ## Build it yourself
 

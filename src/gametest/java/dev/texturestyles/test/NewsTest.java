@@ -143,7 +143,7 @@ final class NewsTest {
 	}
 
 	private void shot(String name) {
-		ctx.takeScreenshot(name);
+		Shots.take(ctx, name);
 	}
 
 	private static void check(boolean ok, String what) {

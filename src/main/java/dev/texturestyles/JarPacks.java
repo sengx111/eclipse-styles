@@ -260,6 +260,7 @@ public final class JarPacks {
 		Map<String, Opener> pictures = new HashMap<>();
 		for (Tex tex : t.textures) {
 			Opener file = files.get("minecraft/" + tex.packPath());
+			if (file == null) file = files.get("minecraft/" + tex.oldPackPath());
 			if (file == null && tex.zone() == Tex.Zone.CRYSTAL_MODEL) file = files.get("minecraft/textures/entity/endercrystal/endercrystal.png");
 			// Models can use a picture with another name.
 			if (file == null && tex.kind() == Tex.Kind.ITEM) file = JarModels.firstLayer(tex, files);

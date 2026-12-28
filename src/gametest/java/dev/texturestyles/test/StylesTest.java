@@ -80,7 +80,7 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.getInput().resizeWindow(1280, 720);
 		ctx.runOnClient(mc -> {
 			mc.options.guiScale().set(3);
-			mc.resizeDisplay();
+			mc.resizeGui();
 		});
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
@@ -91,8 +91,14 @@ public class StylesTest implements FabricClientGameTest {
 				"give @a netherite_sword"}) server.runCommand(c);
 			ShaderPack.use(ctx);
 			ctx.waitTicks(20);
-			world.getClientWorld().waitForChunksRender();
+			world.getClientLevel().waitForChunksRender();
 			shot("01_before");
+			ctx.runOnClient(mc -> {
+				for (Target t : Target.ALL) for (var tex : t.textures) {
+					if (tex.packPath().isEmpty()) continue;
+					check(mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace(tex.packPath())).isPresent(), "the game has " + tex.packPath());
+				}
+			});
 
 			String part = System.getenv("TEXTURE_STYLES_TEST_PART");
 			if ("3".equals(part)) {
@@ -221,7 +227,7 @@ public class StylesTest implements FabricClientGameTest {
 		}
 		for (String c : new String[]{"setblock 108 -60 1 respawn_anchor", "setblock 110 -60 1 respawn_anchor[charges=4]", "setblock 110 -60 2 stone", "setblock 109 -60 3 respawn_anchor[charges=2]", "setblock 109 -58 2 respawn_anchor[charges=1]"}) server.runCommand(c);
 		ctx.waitTicks(20);
-		world.getClientWorld().waitForChunksRender();
+		world.getClientLevel().waitForChunksRender();
 		for (String time : new String[]{"noon", "midnight"}) {
 			server.runCommand("time set " + time);
 			ctx.waitTicks(10);
@@ -280,7 +286,7 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.getInput().resizeWindow(1920, 1080);
 		ctx.runOnClient(mc -> {
 			mc.options.guiScale().set(4);
-			mc.resizeDisplay();
+			mc.resizeGui();
 			mc.setScreen(StyleScreen.forTarget(Target.of("end_crystal")));
 		});
 		ctx.waitTicks(40);
@@ -865,7 +871,7 @@ public class StylesTest implements FabricClientGameTest {
 		server.runCommand("tp @a 80.5 -60 0.5 0 5");
 		screen(() -> null);
 		ctx.waitTicks(20);
-		world.getClientWorld().waitForChunksRender();
+		world.getClientLevel().waitForChunksRender();
 		for (int i = 1; i <= 14; i++) {
 			int design = i;
 			ctx.runOnClient(mc -> Config.cosmetics(design | design << 7 | design << 14 | (long) design << 21));
@@ -963,7 +969,7 @@ public class StylesTest implements FabricClientGameTest {
 		check(Config.cosmetics() != before && (Config.cosmetics() & 0x3FFF) == (before & 0x3FFF), "clicking a card changes only this slot, is " + Long.toHexString(Config.cosmetics()));
 		// Search for a design by its name.
 		click(490, 56);
-		for (char c : "dragon".toCharArray()) ctx.runOnClient(mc -> mc.screen.charTyped(new net.minecraft.client.input.CharacterEvent(c, 0)));
+		for (char c : "dragon".toCharArray()) ctx.runOnClient(mc -> mc.screen.charTyped(new net.minecraft.client.input.CharacterEvent(c)));
 		ctx.waitTicks(5);
 		shot("77_search");
 		click(120, 130);
@@ -1039,7 +1045,7 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.getSoundManager().addListener((sound, events, range) -> heard.add(sound.getIdentifier().toString())));
 		for (String c : new String[]{"tp @a 40.5 -60 0.5 0 24", "setblock 40 -60 3 obsidian", "item replace entity @a weapon.mainhand with end_crystal"}) server.runCommand(c);
 		ctx.waitTicks(20);
-		world.getClientWorld().waitForChunksRender();
+		world.getClientLevel().waitForChunksRender();
 		expect(1, "crystal_place", null);
 		server.runCommand("tp @a 40.5 -60 0.5 0 -8");
 		ctx.waitTicks(5);
@@ -1159,7 +1165,7 @@ public class StylesTest implements FabricClientGameTest {
 	}
 
 	private void shot(String name) {
-		ctx.takeScreenshot(name);
+		Shots.take(ctx, name);
 	}
 
 	private void screen(java.util.function.Supplier<Screen> s) {

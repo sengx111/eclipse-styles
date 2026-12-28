@@ -3,5 +3,5 @@
   "id": "texturestyles-test",
   "version": "1",
   "environment": "client",
-  "entrypoints": { "fabric-client-gametest": ["dev.texturestyles.test.StylesTest"] }
+  "entrypoints": { "preLaunch": ["dev.texturestyles.test.AuditTest"], "fabric-client-gametest": ["dev.texturestyles.test.StylesTest"] }
 }

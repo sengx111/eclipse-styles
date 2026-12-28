@@ -102,7 +102,7 @@ final class JarTest {
 		server.runCommand("item replace entity @a hotbar.5 with obsidian");
 		server.runCommand("item replace entity @a hotbar.6 with end_crystal");
 		ctx.waitTicks(10);
-		ctx.takeScreenshot("80_before");
+		Shots.take(ctx, "80_before");
 		FileSystem[] fs = new FileSystem[1];
 		ctx.runOnClient(mc -> {
 			check(JarPacks.styles(Target.of("end_crystal")).isEmpty(), "the mod itself has no packs");
@@ -129,14 +129,14 @@ final class JarTest {
 			mc.setScreen(StyleScreen.forTarget(Target.of("totem_of_undying")));
 		});
 		ctx.waitTicks(20);
-		ctx.takeScreenshot("81_menu");
+		Shots.take(ctx, "81_menu");
 		for (String id : List.of("totem_of_undying", "respawn_anchor", "ender_pearl", "obsidian", "end_crystal", "golden_apple", "hearts", "sky")) ctx.runOnClient(mc -> {
 			Target t = Target.of(id);
 			Config.of(t).style = JarPacks.styles(t).get(0).id();
 			TextureSwapper.apply(t);
 		});
 		close();
-		ctx.takeScreenshot("82_chosen");
+		Shots.take(ctx, "82_chosen");
 		ctx.runOnClient(mc -> {
 			check(has("models/item/totem_of_undying.json") == 1, "totem model is loaded");
 			check(has("models/block/respawn_anchor_4.json") == 1, "anchor model is loaded");
@@ -145,7 +145,7 @@ final class JarTest {
 			mc.player.getInventory().setSelectedSlot(2);
 		});
 		ctx.waitTicks(20);
-		ctx.takeScreenshot("83_pearl");
+		Shots.take(ctx, "83_pearl");
 		for (Target t : Target.ALL) ctx.runOnClient(mc -> {
 			Config.of(t).style = "default";
 			TextureSwapper.apply(t);
@@ -156,7 +156,7 @@ final class JarTest {
 			mc.player.getInventory().setSelectedSlot(0);
 		});
 		ctx.waitTicks(20);
-		ctx.takeScreenshot("84_default");
+		Shots.take(ctx, "84_default");
 		real();
 		edited();
 		sorted(world);
@@ -223,7 +223,7 @@ final class JarTest {
 		for (String id : List.of("end_crystal", "respawn_anchor", "netherite_sword", "totem_of_undying", "sky", "shield")) {
 			ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of(id))));
 			ctx.waitTicks(20);
-			ctx.takeScreenshot("90_" + id);
+			Shots.take(ctx, "90_" + id);
 		}
 		// Unfolded crystals must be boxes in the hand, normal ones must stay flat.
 		world.getServer().runCommand("item replace entity @a hotbar.0 with end_crystal");
@@ -244,7 +244,7 @@ final class JarTest {
 				}
 			});
 			check(box == !List.of("91", "100", "104").contains(no), "crystal " + no + " box " + box);
-			ctx.takeScreenshot("93_crystal_" + no);
+			Shots.take(ctx, "93_crystal_" + no);
 		}
 		colors(world);
 		// Packs whose models name missing pictures or pictures of the other atlas.
@@ -263,7 +263,7 @@ final class JarTest {
 		server.runCommand("item replace entity @a hotbar.8 with totem_of_undying");
 		server.runCommand("setblock 1 -60 1 cobweb");
 		close();
-		ctx.takeScreenshot("92_models");
+		Shots.take(ctx, "92_models");
 		// Different packs together, so that many models are loaded.
 		for (int round = 0; round < 6; round++) {
 			int r = round;
@@ -276,7 +276,7 @@ final class JarTest {
 				}
 			});
 			close();
-			ctx.takeScreenshot("91_round_" + r);
+			Shots.take(ctx, "91_round_" + r);
 		}
 	}
 
@@ -296,7 +296,7 @@ final class JarTest {
 		server.runCommand("tp @a 0.5 -60 -1.5 0 10");
 		ctx.waitTicks(40);
 		int normal = ctx.computeOnClient(mc -> net.minecraft.world.level.GrassColor.get(0.8, 0.4));
-		ctx.takeScreenshot("94_colors_normal");
+		Shots.take(ctx, "94_colors_normal");
 		for (String no : List.of("174", "175", "172")) {
 			ctx.runOnClient(mc -> {
 				// Same colors in all four targets, the packs are numbered in the same order.
@@ -311,12 +311,12 @@ final class JarTest {
 			});
 			close();
 			ctx.waitTicks(40);
-			ctx.takeScreenshot("94_colors_" + no);
+			Shots.take(ctx, "94_colors_" + no);
 		}
 		for (String id : List.of("grass_block", "snow", "stone", "deepslate")) {
 			ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of(id))));
 			ctx.waitTicks(30);
-			ctx.takeScreenshot("95_" + id);
+			Shots.take(ctx, "95_" + id);
 		}
 		close();
 		ctx.runOnClient(mc -> {
@@ -327,7 +327,7 @@ final class JarTest {
 			check(net.minecraft.world.level.GrassColor.get(0.8, 0.4) == normal, "grass is normal again");
 		});
 		ctx.waitTicks(40);
-		ctx.takeScreenshot("96_colors_back");
+		Shots.take(ctx, "96_colors_back");
 	}
 
 	/** The finished mod file after someone put packs into it with the Windows Explorer. */
@@ -376,7 +376,7 @@ final class JarTest {
 			check(n > 10, "real packs are found");
 		});
 		close();
-		ctx.takeScreenshot("85_real");
+		Shots.take(ctx, "85_real");
 	}
 
 	private static Map<String, Integer> looks() {

@@ -3,10 +3,10 @@ package dev.texturestyles;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Arrays;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.util.Mth;
@@ -57,7 +57,7 @@ public final class Shapes {
 			c[q + 3] = color;
 		}
 
-		public void draw(GuiGraphics g, AbstractTexture texture) {
+		public void draw(GuiGraphicsExtractor g, AbstractTexture texture) {
 			if (n == 0) return;
 			float x0 = Float.MAX_VALUE, y0 = x0, x1 = -x0, y1 = -x0;
 			for (int i = 0; i < n; i++) {
@@ -72,7 +72,7 @@ public final class Shapes {
 			ScreenRectangle bounds = new ScreenRectangle(ix, iy, Math.max(1, Mth.ceil(x1) - ix), Math.max(1, Mth.ceil(y1) - iy)).transformMaxBounds(pose);
 			if (scissor != null) bounds = scissor.intersection(bounds);
 			if (bounds == null) return;
-			g.guiRenderState.submitGuiElement(new Element(this, pose, texture != null,
+			g.guiRenderState.addGuiElement(new Element(this, pose, texture != null,
 				texture == null ? TextureSetup.noTexture() : TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()), scissor, bounds));
 		}
 	}
@@ -108,12 +108,12 @@ public final class Shapes {
 		return out;
 	}
 
-	public static void box(GuiGraphics g, float x, float y, float w, float h, float r, int color) {
+	public static void box(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, int color) {
 		box(g, x, y, w, h, r, color, color);
 	}
 
 	/** Filled rounded box with a gradient from top to bottom. */
-	public static void box(GuiGraphics g, float x, float y, float w, float h, float r, int top, int bottom) {
+	public static void box(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, int top, int bottom) {
 		Mesh m = new Mesh();
 		float[][] p = rim(x, y, w, h, r);
 		int mid = mix(top, bottom, 0.5F);
@@ -127,7 +127,7 @@ public final class Shapes {
 	}
 
 	/** Rounded box that is filled with a part of a texture. */
-	static void picture(GuiGraphics g, float x, float y, float w, float h, float r, float u0, float v0, float u1, float v1, int color, AbstractTexture texture) {
+	static void picture(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, float u0, float v0, float u1, float v1, int color, AbstractTexture texture) {
 		Mesh m = new Mesh();
 		float[][] p = rim(x, y, w, h, r);
 		float ku = (u1 - u0) / w, kv = (v1 - v0) / h, mx = x + w / 2, my = y + h / 2, mu = (u0 + u1) / 2, mv = (v0 + v1) / 2;
@@ -139,7 +139,7 @@ public final class Shapes {
 	}
 
 	/** Rounded frame, drawn inside the box. */
-	public static void frame(GuiGraphics g, float x, float y, float w, float h, float r, float thick, int color) {
+	public static void frame(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, float thick, int color) {
 		Mesh m = new Mesh();
 		float[][] p = rim(x, y, w, h, r);
 		for (int i = 0; i < p.length; i++) {
@@ -157,7 +157,7 @@ public final class Shapes {
 	}
 
 	/** Dark soft edge around a box. */
-	public static void shadow(GuiGraphics g, float x, float y, float w, float h, float r, float size, int alpha) {
+	public static void shadow(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, float size, int alpha) {
 		Mesh m = new Mesh();
 		float[][] p = rim(x, y, w, h, r);
 		for (int i = 0; i < p.length; i++) {
@@ -168,7 +168,7 @@ public final class Shapes {
 		m.draw(g, null);
 	}
 
-	public static void light(GuiGraphics g, float cx, float cy, float radius, int rgb, float alpha) {
+	public static void light(GuiGraphicsExtractor g, float cx, float cy, float radius, int rgb, float alpha) {
 		Mesh m = new Mesh();
 		int rings = 5, parts = 24;
 		for (int i = 0; i < rings; i++) {

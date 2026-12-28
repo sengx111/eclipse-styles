@@ -37,7 +37,7 @@ public abstract class ArmorTintMixin {
 	/** The normal armor shader cannot show the red overlay. */
 	@WrapOperation(method = TEXTURESTYLES$METHOD, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;armorCutoutNoCull(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
 	private RenderType texturestyles$type(Identifier texture, Operation<RenderType> normal, @Local(argsOnly = true) Object state) {
-		return texturestyles$hurt(state) ? RenderTypes.entityCutoutNoCullZOffset(texture) : normal.call(texture);
+		return texturestyles$hurt(state) ? RenderTypes.entityCutoutZOffset(texture) : normal.call(texture);
 	}
 
 	@WrapOperation(method = TEXTURESTYLES$METHOD, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/OrderedSubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"))

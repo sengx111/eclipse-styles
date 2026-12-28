@@ -83,7 +83,7 @@ public final class Target {
 			Tex.item("diamond_leggings", Zone.NONE), Tex.item("diamond_boots", Zone.NONE),
 			Tex.entity("entity/equipment/humanoid/diamond", "armor.png", Zone.NONE),
 			Tex.entity("entity/equipment/humanoid_leggings/diamond", "armor_leggings.png", Zone.NONE)).special(),
-		new Target("shield", Items.SHIELD, Shape.SHIELD, null, Tex.shield("entity/shield_base_nopattern", "shield.png"), Tex.shield("entity/shield_base", "shield_pattern.png")),
+		new Target("shield", Items.SHIELD, Shape.SHIELD, null, Tex.shield("entity/shield/shield_base_nopattern", "shield.png"), Tex.shield("entity/shield/shield_base", "shield_pattern.png")),
 		new Target("elytra", Items.ELYTRA, Shape.FLAT, null,
 			Tex.item("elytra", Zone.NONE), Tex.item("elytra_broken", Zone.NONE), Tex.entity("entity/equipment/wings/elytra", "wings.png", Zone.NONE)),
 		flat("wind_charge", Items.WIND_CHARGE),
