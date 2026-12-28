@@ -23,6 +23,7 @@
     "FontSetAccessor",
     "GameModeMixin",
     "GameRendererAccessor",
+    "GrassColorMixin",
     "GuiEntityMixin",
     "GuiRendererInvoker",
     "HandMixin",

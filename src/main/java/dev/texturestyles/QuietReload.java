@@ -138,7 +138,7 @@ public final class QuietReload {
 	}
 
 	/** Only the parts of the world that contain these blocks. The old look stays until the new one is ready. */
-	private static void rebuild(Minecraft mc, Set<Identifier> blocks) {
+	static void rebuild(Minecraft mc, Set<Identifier> blocks) {
 		int r = mc.options.getEffectiveRenderDistance() + 1, px = mc.gameRenderer.getMainCamera().blockPosition().getX() >> 4, pz = mc.gameRenderer.getMainCamera().blockPosition().getZ() >> 4;
 		for (int x = px - r; x <= px + r; x++) {
 			for (int z = pz - r; z <= pz + r; z++) {

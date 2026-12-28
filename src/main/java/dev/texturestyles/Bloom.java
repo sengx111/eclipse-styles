@@ -59,7 +59,7 @@ public final class Bloom {
 			power = new float[cw * ch];
 			NativeImage img = new NativeImage(w, h, false);
 			for (int i = 0; i < w * h; i++) img.setPixel(i % w, i / w, Math.round(255 * mask[i]) << 24 | hot(px[i], strength) & 0xFFFFFF);
-			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "Lunar styles glow", img));
+			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "Eclipse Styles glow", img));
 			flat = RenderTypes.eyes(id);
 			armor = RenderType.create("texturestyles_trim_glow", RenderSetup.builder(RenderPipelines.EYES).withTexture("Sampler0", id)
 				.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING).sortOnUpload().createRenderSetup());
@@ -299,7 +299,7 @@ public final class Bloom {
 					float r = Math.min(1, (float) Math.hypot(i % 64 - 31.5, i / 64 - 31.5) / 31);
 					img.setPixel(i % 64, i / 64, Math.round(255 * (1 - r) * (1 - r)) << 24 | 0xFFFFFF);
 				}
-				Minecraft.getInstance().getTextureManager().register(DOT, new DynamicTexture(() -> "Lunar styles dot", img));
+				Minecraft.getInstance().getTextureManager().register(DOT, new DynamicTexture(() -> "Eclipse Styles dot", img));
 			}
 			boolean menu = gui;
 			out.order(LATE).submitCustomGeometry(pose, RenderTypes.eyes(DOT), (p, buffer) -> draw(buffer, menu));

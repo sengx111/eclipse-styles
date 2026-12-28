@@ -39,6 +39,10 @@ public final class Target {
 		return new Target(id, item, Shape.CUBE, new int[]{0, 0, 0}, Tex.block(id, zone));
 	}
 
+	private static Tex[] with(List<Tex> main, String... extras) {
+		return java.util.stream.Stream.concat(main.stream(), java.util.Arrays.stream(extras).map(e -> Tex.block(e, Zone.NONE).asExtra())).toArray(Tex[]::new);
+	}
+
 	private static Target flat(String id, Item item) {
 		return new Target(id, item, Shape.FLAT, null, Tex.item(id, Zone.NONE));
 	}
@@ -93,12 +97,17 @@ public final class Target {
 		new Target("tnt", Items.TNT, Shape.CUBE, new int[]{0, 1, 2},
 			Tex.block("tnt_top", Zone.VIVID), Tex.block("tnt_side", Zone.VIVID), Tex.block("tnt_bottom", Zone.VIVID)),
 		new Target("cobweb", Items.COBWEB, Shape.FLAT, null, Tex.block("cobweb", Zone.NONE)),
-		cube("stone", Items.STONE, Zone.NONE),
-		new Target("deepslate", Items.DEEPSLATE, Shape.CUBE, new int[]{0, 1, 0}, Tex.block("deepslate_top", Zone.NONE), Tex.block("deepslate", Zone.NONE)),
+		new Target("stone", Items.STONE, Shape.CUBE, new int[]{0, 0, 0}, with(List.of(Tex.block("stone", Zone.NONE)),
+			"coal_ore", "iron_ore", "copper_ore", "gold_ore", "redstone_ore", "emerald_ore", "lapis_ore", "diamond_ore")),
+		new Target("deepslate", Items.DEEPSLATE, Shape.CUBE, new int[]{0, 1, 0}, with(List.of(Tex.block("deepslate_top", Zone.NONE), Tex.block("deepslate", Zone.NONE)),
+			"deepslate_coal_ore", "deepslate_iron_ore", "deepslate_copper_ore", "deepslate_gold_ore", "deepslate_redstone_ore", "deepslate_emerald_ore",
+			"deepslate_lapis_ore", "deepslate_diamond_ore", "cobbled_deepslate", "polished_deepslate", "chiseled_deepslate", "deepslate_bricks",
+			"cracked_deepslate_bricks", "deepslate_tiles", "cracked_deepslate_tiles", "reinforced_deepslate_side", "reinforced_deepslate_top", "reinforced_deepslate_bottom")),
 		new Target("grass_block", Items.GRASS_BLOCK, Shape.CUBE, new int[]{0, 1, 0}, Tex.block("grass_block_top", Zone.NONE), Tex.block("grass_block_side", Zone.NONE),
-			Tex.block("grass_block_side_overlay", Zone.NONE), Tex.block("grass_block_snow", Zone.NONE)),
+			Tex.block("grass_block_side_overlay", Zone.NONE), Tex.colormap("grass")),
 		cube("dirt", Items.DIRT, Zone.NONE),
 		cube("sand", Items.SAND, Zone.NONE),
+		new Target("snow", Items.SNOW_BLOCK, Shape.CUBE, new int[]{0, 1, 0}, Tex.block("snow", Zone.NONE), Tex.block("grass_block_snow", Zone.NONE)),
 		new Target("break_animation", Items.IRON_PICKAXE, Shape.FLAT, null, Tex.entity("block/destroy_stage_7", "destroy_7.png", Zone.NONE),
 			Tex.entity("block/destroy_stage_0", "destroy_0.png", Zone.NONE), Tex.entity("block/destroy_stage_1", "destroy_1.png", Zone.NONE),
 			Tex.entity("block/destroy_stage_2", "destroy_2.png", Zone.NONE), Tex.entity("block/destroy_stage_3", "destroy_3.png", Zone.NONE),

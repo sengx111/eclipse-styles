@@ -37,7 +37,7 @@ import net.minecraft.server.packs.resources.IoSupplier;
  * Everything a model needs is copied under a name of its own, so that no other item changes.
  */
 public final class JarModels implements PackResources {
-	private static final PackLocationInfo INFO = new PackLocationInfo("texturestyles_models", Component.literal("Lunar styles"), PackSource.BUILT_IN, Optional.empty());
+	private static final PackLocationInfo INFO = new PackLocationInfo("texturestyles_models", Component.literal("Eclipse Styles"), PackSource.BUILT_IN, Optional.empty());
 	/** Target -> what the game has loaded for it, see wanted. */
 	private static Map<String, String> loaded = Map.of();
 	/** The same for what can be seen in the game. Differs while models are being loaded. */
@@ -444,7 +444,7 @@ public final class JarModels implements PackResources {
 		}
 
 		private Identifier own(String folder, Identifier id) {
-			return TextureStyles.id(folder + "lunar/" + t.id + "/" + id.getNamespace() + "/" + id.getPath());
+			return TextureStyles.id(folder + "eclipse/" + t.id + "/" + id.getNamespace() + "/" + id.getPath());
 		}
 	}
 

@@ -24,7 +24,7 @@ public class PaintCosmetics {
 	static final String[] HALO = {"ring", "ring", "ring", "ring", "ring", "ring", "ring", "crescent", "ring", "ring", "ring", "crown", "ring", "orbit"};
 
 	static final Look[] LOOKS = {
-		new Look("lunar", Kind.CRESCENT, 0x050507, 0x1C1D24, 0xFFFFFF, 0xC8D4FF),
+		new Look("moonlight", Kind.CRESCENT, 0x050507, 0x1C1D24, 0xFFFFFF, 0xC8D4FF),
 		new Look("eclipse", Kind.ECLIPSE, 0x060304, 0x1E0E06, 0xFFC25A, 0xFF7A1A),
 		new Look("blood_moon", Kind.BLOOD, 0x0B0103, 0x4A0610, 0xFF4B4B, 0xFF1424),
 		new Look("blue_moon", Kind.BLUE, 0x020818, 0x0D2C66, 0xA8E4FF, 0x2F9BFF),

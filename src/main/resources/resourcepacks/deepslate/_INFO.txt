@@ -3,5 +3,23 @@ Lege hier Packs fuer "deepslate" hinein (.zip, Ordner oder .png).
 Diese Dateien werden aus assets/minecraft/ gelesen:
   textures/block/deepslate_top.png
   textures/block/deepslate.png
+  textures/block/deepslate_coal_ore.png
+  textures/block/deepslate_iron_ore.png
+  textures/block/deepslate_copper_ore.png
+  textures/block/deepslate_gold_ore.png
+  textures/block/deepslate_redstone_ore.png
+  textures/block/deepslate_emerald_ore.png
+  textures/block/deepslate_lapis_ore.png
+  textures/block/deepslate_diamond_ore.png
+  textures/block/cobbled_deepslate.png
+  textures/block/polished_deepslate.png
+  textures/block/chiseled_deepslate.png
+  textures/block/deepslate_bricks.png
+  textures/block/cracked_deepslate_bricks.png
+  textures/block/deepslate_tiles.png
+  textures/block/cracked_deepslate_tiles.png
+  textures/block/reinforced_deepslate_side.png
+  textures/block/reinforced_deepslate_top.png
+  textures/block/reinforced_deepslate_bottom.png
 
 Models aus dem Pack (items, models, blockstates) werden mitgenommen.

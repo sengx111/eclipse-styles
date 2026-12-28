@@ -1,0 +1,7 @@
+Lege hier Packs fuer "snow" hinein (.zip, Ordner oder .png).
+
+Diese Dateien werden aus assets/minecraft/ gelesen:
+  textures/block/snow.png
+  textures/block/grass_block_snow.png
+
+Models aus dem Pack (items, models, blockstates) werden mitgenommen.

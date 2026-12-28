@@ -37,12 +37,12 @@ import net.minecraft.network.chat.Component;
  */
 public final class Backgrounds {
 	public static final Path DIR = Styles.DIR.resolve("backgrounds");
-	private static final String[] READY = {"lunar", "nebula", "aurora", "eclipse", "ocean", "sakura", "forest", "city", "galaxy", "retro", "crystal", "moon"};
+	private static final String[] READY = {"moonlight", "nebula", "aurora", "eclipse", "ocean", "sakura", "forest", "city", "galaxy", "retro", "crystal", "moon"};
 	/** How bright pictures may get, so that the text stays readable. */
 	private static final float LIGHT = 0.5F;
 	private static final int MAX_W = 1920, MAX_H = 1080, THUMB_W = 192, THUMB_H = 108;
 	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Lunar styles backgrounds");
+		Thread t = new Thread(r, "Eclipse Styles backgrounds");
 		t.setDaemon(true);
 		return t;
 	});
@@ -67,7 +67,7 @@ public final class Backgrounds {
 		final int w, h;
 
 		Picture(NativeImage image) {
-			super(() -> "Lunar styles background", image);
+			super(() -> "Eclipse Styles background", image);
 			w = image.getWidth();
 			h = image.getHeight();
 		}

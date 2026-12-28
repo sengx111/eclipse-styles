@@ -40,6 +40,42 @@ public class StylesTest implements FabricClientGameTest {
 			new DuoTest(ctx).run(duo);
 			return;
 		}
+		if ("8".equals(System.getenv("TEXTURE_STYLES_TEST_PART"))) {
+			// Settings from before the mod got its new name.
+			ctx.runOnClient(mc -> {
+				var file = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("texture-styles.json");
+				try {
+					java.nio.file.Files.createDirectories(file.getParent());
+					java.nio.file.Files.writeString(file, "{\"lunarTag\": false, \"background\": \"lunar\", \"look\": 1}");
+					Config.load();
+					check(!Config.eclipseTag() && Config.background().equals("moonlight") && Config.cosmetics() == 1, "old settings are kept");
+					Config.save();
+					Config.load();
+					check(!Config.eclipseTag() && Config.background().equals("moonlight") && !java.nio.file.Files.readString(file).contains("lunar"), "saved with the new names");
+					java.nio.file.Files.writeString(file, "{}");
+					Config.load();
+					check(Config.eclipseTag() && Config.background().isEmpty(), "defaults");
+				} catch (java.io.IOException e) {
+					throw new RuntimeException(e);
+				}
+			});
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				var server = world.getServer();
+				ShaderPack.use(ctx);
+				server.runCommand("gamemode creative @a");
+				server.runCommand("time set midnight");
+				server.runCommand("tp @a 0.5 -60 -4 0 0");
+				server.runCommand("summon end_crystal 0.5 -60 2 {ShowBottom:0b}");
+				ctx.waitTicks(40);
+				for (float strength : new float[]{0, 1, 2}) {
+					glow("end_crystal", strength);
+					Config.of(Target.of("end_crystal")).glow = strength > 0;
+					ctx.waitTicks(10);
+					shot("h" + (int) strength);
+				}
+			}
+			return;
+		}
 		makePack();
 		ctx.getInput().resizeWindow(1280, 720);
 		ctx.runOnClient(mc -> {
@@ -53,6 +89,7 @@ public class StylesTest implements FabricClientGameTest {
 				"setblock -2 -60 1 respawn_anchor[charges=4]", "setblock -4 -60 2 respawn_anchor", "setblock 0 -60 1 obsidian",
 				"setblock 3 -60 1 diamond_ore", "setblock 5 -60 2 glowstone", "summon end_crystal 0.5 -59 1.5 {ShowBottom:0b}",
 				"give @a netherite_sword"}) server.runCommand(c);
+			ShaderPack.use(ctx);
 			ctx.waitTicks(20);
 			world.getClientWorld().waitForChunksRender();
 			shot("01_before");
@@ -666,10 +703,10 @@ public class StylesTest implements FabricClientGameTest {
 		server.runCommand("scoreboard objectives add list dummy");
 		server.runCommand("scoreboard objectives setdisplay list list");
 		for (boolean on : new boolean[]{false, true}) {
-			ctx.runOnClient(mc -> dev.texturestyles.LunarTag.set(on));
+			ctx.runOnClient(mc -> dev.texturestyles.EclipseTag.set(on));
 			ctx.waitTicks(10);
-			check(server.computeOnServer(s -> dev.texturestyles.LunarTag.marked(s.getPlayerList().getPlayers().get(0))) == on, "server knows the mark " + on);
-			check(ctx.computeOnClient(mc -> dev.texturestyles.LunarTag.marked(mc.player)) == on, "server passes the mark on " + on);
+			check(server.computeOnServer(s -> dev.texturestyles.EclipseTag.marked(s.getPlayerList().getPlayers().get(0))) == on, "server knows the mark " + on);
+			check(ctx.computeOnClient(mc -> dev.texturestyles.EclipseTag.marked(mc.player)) == on, "server passes the mark on " + on);
 			check(ctx.computeOnClient(mc -> mc.player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.HAT)), "skin layers stay visible");
 			ctx.getInput().holdKey(GLFW.GLFW_KEY_TAB);
 			ctx.waitTicks(5);
@@ -680,12 +717,12 @@ public class StylesTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> {
 			var other = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Other"));
 			other.setId(987654);
-			check(!dev.texturestyles.LunarTag.marked(other), "others have no mark by default");
+			check(!dev.texturestyles.EclipseTag.marked(other), "others have no mark by default");
 			other.getEntityData().assignValues(mc.player.getEntityData().getNonDefaultValues());
 			mc.level.addEntity(other);
 		});
 		ctx.waitTicks(15);
-		check(ctx.computeOnClient(mc -> mc.level.players().stream().filter(p -> p != mc.player).allMatch(p -> dev.texturestyles.LunarTag.has(p.getUUID()))), "others are recognized");
+		check(ctx.computeOnClient(mc -> mc.level.players().stream().filter(p -> p != mc.player).allMatch(p -> dev.texturestyles.EclipseTag.has(p.getUUID()))), "others are recognized");
 		ctx.runOnClient(mc -> mc.level.removeEntity(987654, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED));
 		server.runCommand("gamemode creative @a");
 		server.runCommand("summon end_crystal 0.5 -59 1.5 {ShowBottom:0b}");
@@ -936,12 +973,12 @@ public class StylesTest implements FabricClientGameTest {
 
 		// Somebody with the mod comes near. The own data goes through the real server and is given to that player,
 		// so everything is tested: noticing, sending, passing on, understanding.
-		String wrong = dev.texturestyles.LunarSignal.selfTest(new java.util.Random(1));
+		String wrong = dev.texturestyles.EclipseSignal.selfTest(new java.util.Random(1));
 		check(wrong == null, "every outfit arrives as it was sent: " + wrong);
 		long worn = 57 | 100 << 7 | 15 << 14 | 99L << 21 | 1L << 28 | 17L << 29;
 		ctx.runOnClient(mc -> {
 			Config.cosmetics(worn);
-			dev.texturestyles.LunarSignal.deafen();
+			dev.texturestyles.EclipseSignal.deafen();
 			var other = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Other"));
 			other.setId(987655);
 			other.setPos(80.5, -60, 3.5);
@@ -957,16 +994,16 @@ public class StylesTest implements FabricClientGameTest {
 			boolean now = ctx.computeOnClient(mc -> {
 				var data = mc.player.getEntityData().getNonDefaultValues();
 				if (data != null) mc.level.getEntity(987655).getEntityData().assignValues(data);
-				return dev.texturestyles.LunarTag.marked(mc.player);
+				return dev.texturestyles.EclipseTag.marked(mc.player);
 			});
 			if (bit != null && bit != now) packets++;
 			bit = now;
-			if (ctx.computeOnClient(mc -> dev.texturestyles.LunarSignal.received(mc.level.getEntity(987655).getUUID())) == worn) break;
+			if (ctx.computeOnClient(mc -> dev.texturestyles.EclipseSignal.received(mc.level.getEntity(987655).getUUID())) == worn) break;
 		}
 		System.out.println("PACK signal understood after " + ticks + " ticks, " + packets + " changes");
 		check(ticks < 500 && packets == 18, "others understand the signal, ticks " + ticks + " changes " + packets);
 		ctx.waitTicks(5);
-		check(ctx.computeOnClient(mc -> dev.texturestyles.LunarTag.has(mc.level.getEntity(987655).getUUID())), "moon stays during the signal");
+		check(ctx.computeOnClient(mc -> dev.texturestyles.EclipseTag.has(mc.level.getEntity(987655).getUUID())), "moon stays during the signal");
 		shot("74_other_player");
 		ctx.runOnClient(mc -> {
 			var other = (net.minecraft.world.entity.Avatar) mc.level.getEntity(987655);

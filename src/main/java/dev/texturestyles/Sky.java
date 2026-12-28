@@ -37,7 +37,7 @@ public final class Sky {
 	private static final int FACE = 512, SMALL_FACE = 128;
 	private static final Matrix4f[] TILES = tiles();
 	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Lunar styles sky");
+		Thread t = new Thread(r, "Eclipse Styles sky");
 		t.setDaemon(true);
 		return t;
 	});
@@ -201,7 +201,7 @@ public final class Sky {
 				NativeImage out = new NativeImage(img.w(), img.h(), false);
 				for (int i = 0; i < px.length; i++) out.setPixel(i % img.w(), i / img.w(), px[i]);
 				mc.execute(() -> {
-					if (id == job) show(new DynamicTexture(() -> "Lunar styles sky", out));
+					if (id == job) show(new DynamicTexture(() -> "Eclipse Styles sky", out));
 					else out.close();
 				});
 			} catch (Exception e) {
@@ -248,7 +248,7 @@ public final class Sky {
 		GpuTextureView depth = Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
 		GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f());
 		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-			.createRenderPass(() -> "Lunar styles sky", color, OptionalInt.empty(), depth, OptionalDouble.empty())) {
+			.createRenderPass(() -> "Eclipse Styles sky", color, OptionalInt.empty(), depth, OptionalDouble.empty())) {
 			pass.setPipeline(RenderPipelines.END_SKY);
 			RenderSystem.bindDefaultUniforms(pass);
 			pass.setUniform("DynamicTransforms", transform);
@@ -274,7 +274,7 @@ public final class Sky {
 				b.addVertex(TILES[t], 100, -100, -100).setUv(u1, v0).setColor(-1);
 			}
 			try (MeshData mesh = b.buildOrThrow()) {
-				return RenderSystem.getDevice().createBuffer(() -> "Lunar styles sky box", 32, mesh.vertexBuffer());
+				return RenderSystem.getDevice().createBuffer(() -> "Eclipse Styles sky box", 32, mesh.vertexBuffer());
 			}
 		}
 	}

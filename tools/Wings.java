@@ -18,7 +18,7 @@ class Wings {
 		put(Style.DRAGON, "blood_moon eclipse dragon vampire demon witch serpent lava void pumpkin skull ember castle storm wolf shrine king");
 		put(Style.FEATHER, "gold phoenix raven owl pharaoh harvest desert stag cat fox time seer sunmoon guard bamboo island ghost");
 		put(Style.SLENDER, "yinyang twin halfmoon shatter comet blade north rain meteor whale tide trails newmoon anchor");
-		put(Style.ANGEL, "lunar angel swan above peaks blue_moon beacon earthrise triple rings turtle landing");
+		put(Style.ANGEL, "moonlight angel swan above peaks blue_moon beacon earthrise triple rings turtle landing");
 		put(Style.CRYSTAL, "frost winter crystal diamond emerald ruby amethyst pixel neon retro sigil nova");
 		put(Style.MOON, "phases orbit astronaut ufo satellite stars key city");
 	}

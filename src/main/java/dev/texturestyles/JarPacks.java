@@ -222,7 +222,9 @@ public final class JarPacks {
 				if (known) return;
 				if (t.shape == Target.Shape.SKY) out.put("minecraft/optifine/sky/world0/" + lower, file);
 				// A single picture with any name.
-				else if (pictures == 1 && t.shape == Target.Shape.CUBE) for (Tex tex : t.textures) out.put("minecraft/" + tex.packPath(), file);
+				else if (pictures == 1 && t.shape == Target.Shape.CUBE) for (Tex tex : t.textures) {
+					if (!tex.extra()) out.put("minecraft/" + tex.packPath(), file);
+				}
 				else if (pictures == 1) out.put("minecraft/" + t.textures.get(0).packPath(), file);
 				else out.put("minecraft/textures/" + (block ? "block/" : "item/") + lower, file);
 			}

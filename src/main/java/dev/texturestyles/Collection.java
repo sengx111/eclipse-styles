@@ -43,6 +43,7 @@ public final class Collection {
 				String[] p = e.getName().split("/");
 				if (p.length == 3) found.computeIfAbsent(p[0], k -> new TreeMap<>(String.CASE_INSENSITIVE_ORDER)).computeIfAbsent(p[1], k -> new HashMap<>()).put(p[2], e.getName());
 			});
+			snow(found);
 			found.forEach((target, styles) -> {
 				List<Style> list = new ArrayList<>();
 				styles.forEach((name, files) -> {
@@ -58,6 +59,19 @@ public final class Collection {
 		} catch (Exception e) {
 			TextureStyles.LOG.warn("Could not read {}", FILE, e);
 		}
+	}
+
+	/** Snow has a category of its own. Older collections keep it with the grass. */
+	private static void snow(Map<String, Map<String, Map<String, String>>> found) {
+		String file = "grass_block_snow.png";
+		Map<String, Map<String, String>> snow = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+		found.getOrDefault("grass_block", new HashMap<>()).entrySet().removeIf(e -> {
+			String entry = e.getValue().remove(file);
+			if (entry == null || !e.getValue().isEmpty()) return false;
+			snow.put(e.getKey(), new HashMap<>(Map.of(file, entry)));
+			return true;
+		});
+		snow.forEach((name, files) -> found.computeIfAbsent("snow", k -> new TreeMap<>(String.CASE_INSENSITIVE_ORDER)).putIfAbsent(name, files));
 	}
 
 	public static List<Style> styles(Target t) {

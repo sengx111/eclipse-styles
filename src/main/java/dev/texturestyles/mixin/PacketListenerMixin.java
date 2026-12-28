@@ -1,6 +1,6 @@
 package dev.texturestyles.mixin;
 
-import dev.texturestyles.LunarSignal;
+import dev.texturestyles.EclipseSignal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
@@ -15,12 +15,12 @@ public abstract class PacketListenerMixin {
 	@Inject(method = "handleSetEntityData", at = @At("TAIL"))
 	private void texturestyles$data(ClientboundSetEntityDataPacket packet, CallbackInfo ci) {
 		var level = Minecraft.getInstance().level;
-		if (level != null && level.getEntity(packet.id()) instanceof Player p) LunarSignal.data(p, ((LunarSignal.Stamped) (Object) packet).texturestyles$arrived());
+		if (level != null && level.getEntity(packet.id()) instanceof Player p) EclipseSignal.data(p, ((EclipseSignal.Stamped) (Object) packet).texturestyles$arrived());
 	}
 
 	@Inject(method = "handlePlayerInfoUpdate", at = @At("TAIL"))
 	private void texturestyles$hat(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket packet, CallbackInfo ci) {
 		if (packet.actions().size() != 1 || !packet.actions().contains(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Action.UPDATE_HAT)) return;
-		for (var e : packet.entries()) LunarSignal.hat(e.profileId(), ((LunarSignal.Stamped) (Object) packet).texturestyles$arrived());
+		for (var e : packet.entries()) EclipseSignal.hat(e.profileId(), ((EclipseSignal.Stamped) (Object) packet).texturestyles$arrived());
 	}
 }

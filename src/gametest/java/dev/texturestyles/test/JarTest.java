@@ -73,7 +73,7 @@ final class JarTest {
 			"Sub/" + A + "textures/block/respawn_anchor_side0.png", green));
 		byte[] broken = zip(Map.of(A + "items/ender_pearl.json", "{\"model\":{\"type\":\"minecraft:nonsense\"}}".getBytes(),
 			A + "models/item/ender_pearl.json", "{ this is no json ]".getBytes(), A + "textures/item/ender_pearl.png", red));
-		Path jar = FabricLoader.getInstance().getGameDir().resolve("lunar test.jar");
+		Path jar = FabricLoader.getInstance().getGameDir().resolve("eclipse test.jar");
 		byte[] all = zip(new java.util.LinkedHashMap<>(Map.ofEntries(
 			Map.entry("resourcepacks/_INFO.txt", "x".getBytes()),
 			Map.entry("resourcepacks/totem_of_undying/_INFO.txt", "x".getBytes()),
@@ -246,6 +246,7 @@ final class JarTest {
 			check(box == !List.of("91", "100", "104").contains(no), "crystal " + no + " box " + box);
 			ctx.takeScreenshot("93_crystal_" + no);
 		}
+		colors(world);
 		// Packs whose models name missing pictures or pictures of the other atlas.
 		ctx.runOnClient(mc -> {
 			for (var e : Map.of("mace", "52", "cobweb", "54", "grass_block", "02", "golden_apple", "14", "diamond_sword", "81", "totem_of_undying", "39").entrySet()) {
@@ -277,6 +278,56 @@ final class JarTest {
 			close();
 			ctx.takeScreenshot("91_round_" + r);
 		}
+	}
+
+	/** Colors of the grass in the world, snow and ores. */
+	private void colors(TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("fill -4 -60 4 4 -58 4 stone");
+		server.runCommand("setblock -3 -59 4 coal_ore");
+		server.runCommand("setblock -1 -59 4 deepslate_diamond_ore");
+		server.runCommand("setblock 0 -59 4 deepslate_bricks");
+		server.runCommand("setblock 1 -59 4 deepslate");
+		server.runCommand("setblock 3 -60 3 grass_block[snowy=true]");
+		server.runCommand("setblock 3 -59 3 snow");
+		server.runCommand("setblock -3 -60 3 short_grass");
+		server.runCommand("setblock -2 -60 3 grass_block");
+		server.runCommand("item replace entity @a hotbar.0 with grass_block");
+		server.runCommand("tp @a 0.5 -60 -1.5 0 10");
+		ctx.waitTicks(40);
+		int normal = ctx.computeOnClient(mc -> net.minecraft.world.level.GrassColor.get(0.8, 0.4));
+		ctx.takeScreenshot("94_colors_normal");
+		for (String no : List.of("174", "175", "172")) {
+			ctx.runOnClient(mc -> {
+				// Same colors in all four targets, the packs are numbered in the same order.
+				for (var e : Map.of("grass_block", no, "stone", no.equals("174") ? "201" : no.equals("175") ? "202" : "199",
+					"deepslate", no.equals("174") ? "150" : no.equals("175") ? "151" : "148", "snow", no.equals("174") ? "193" : no.equals("175") ? "194" : "191").entrySet()) {
+					Target t = Target.of(e.getKey());
+					Config.of(t).style = "jar/Pack " + e.getValue();
+					check(!Styles.find(t, Config.of(t).style).isDefault(), "colors for " + t.id);
+					TextureSwapper.apply(t);
+				}
+				check(net.minecraft.world.level.GrassColor.get(0.8, 0.4) != normal, "grass has the color of pack " + no);
+			});
+			close();
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("94_colors_" + no);
+		}
+		for (String id : List.of("grass_block", "snow", "stone", "deepslate")) {
+			ctx.runOnClient(mc -> mc.setScreen(StyleScreen.forTarget(Target.of(id))));
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("95_" + id);
+		}
+		close();
+		ctx.runOnClient(mc -> {
+			for (String id : List.of("grass_block", "stone", "deepslate", "snow")) {
+				Config.of(Target.of(id)).style = "default";
+				TextureSwapper.apply(Target.of(id));
+			}
+			check(net.minecraft.world.level.GrassColor.get(0.8, 0.4) == normal, "grass is normal again");
+		});
+		ctx.waitTicks(40);
+		ctx.takeScreenshot("96_colors_back");
 	}
 
 	/** The finished mod file after someone put packs into it with the Windows Explorer. */

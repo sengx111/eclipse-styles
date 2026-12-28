@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "texturestyles",
   "version": "${version}",
-  "name": "Lunar styles",
+  "name": "Eclipse Styles",
   "description": "Change textures, sounds and cosmetics in an in-game menu. By sengx & zynkk_.",
   "license": "MIT",
   "icon": "assets/texturestyles/icon.png",

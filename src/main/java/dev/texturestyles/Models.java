@@ -48,7 +48,7 @@ public final class Models {
 			if (texture == null || w != width || h != height) {
 				w = width;
 				h = height;
-				texture = new DynamicTexture(() -> "Lunar styles skin", w * parts, h, false);
+				texture = new DynamicTexture(() -> "Eclipse Styles skin", w * parts, h, false);
 				Minecraft.getInstance().getTextureManager().register(id, texture);
 			}
 			NativeImage out = texture.getPixels();
@@ -230,7 +230,8 @@ public final class Models {
 				if (o == null) continue;
 				o = o.firstFrame();
 				int[] px = Recolor.apply(tex, o, style, Config.of(t));
-				Recolor.grass(tex, px);
+				Recolor.grass(tex, px, GrassColors.preview(style));
+				GrassColors.side(tex, px, o.img().w(), style);
 				if (tex.anchor() && Config.of(t).glow) Bloom.bake(px, o.img().w(), Config.of(t).glowStrength);
 				images[i] = new Img(o.img().w(), o.img().h(), px);
 				// Ten pictures side by side must not become too large.

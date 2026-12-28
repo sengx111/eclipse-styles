@@ -106,6 +106,7 @@ public final class TextureSwapper {
 				}
 			}
 		}
+		if (GrassColors.is(t)) GrassColors.apply();
 		// Hotbar and inventory icons are cached images, so have them drawn again.
 		((GuiRendererInvoker) ((GameRendererAccessor) mc.gameRenderer).texturestyles$guiRenderer()).texturestyles$invalidateItems();
 	}
@@ -190,7 +191,7 @@ public final class TextureSwapper {
 			core = null;
 			NativeImage img = new NativeImage(c.w(), c.h(), false);
 			for (int i = 0; i < c.px().length; i++) img.setPixel(i % c.w(), i / c.w(), c.px()[i]);
-			Minecraft.getInstance().getTextureManager().register(CORE_ID, new DynamicTexture(() -> "Lunar styles crystal core", img));
+			Minecraft.getInstance().getTextureManager().register(CORE_ID, new DynamicTexture(() -> "Eclipse Styles crystal core", img));
 		}
 		return CORE_ID;
 	}

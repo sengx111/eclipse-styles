@@ -29,8 +29,8 @@ public class TextureStyles implements ClientModInitializer {
 		KeyMapping open = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.texturestyles.open",
 			InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, KeyMapping.Category.register(id("main"))));
 		ClientTickEvents.END_CLIENT_TICK.register(UiScreen::tick);
-		ClientTickEvents.END_CLIENT_TICK.register(LunarSignal::tick);
-		ClientTickEvents.END_CLIENT_TICK.register(LunarTag::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(EclipseSignal::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(EclipseTag::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (open.consumeClick()) {
 				if (mc.screen == null) mc.setScreen(new StyleScreen());

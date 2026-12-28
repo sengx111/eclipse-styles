@@ -1,8 +1,8 @@
 package dev.texturestyles.test;
 
 import dev.texturestyles.Config;
-import dev.texturestyles.LunarSignal;
-import dev.texturestyles.LunarTag;
+import dev.texturestyles.EclipseSignal;
+import dev.texturestyles.EclipseTag;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -65,7 +65,7 @@ final class DuoTest {
 					throw new RuntimeException(e);
 				}
 			});
-			if (ctx.computeOnClient(mc -> LunarSignal.received(id(who))) == worn) return i;
+			if (ctx.computeOnClient(mc -> EclipseSignal.received(id(who))) == worn) return i;
 			ctx.waitTicks(1);
 		}
 		return -1;
@@ -89,7 +89,7 @@ final class DuoTest {
 				if (step == 1) server.runCommand("tp Guest 3000 -60 0");
 				if (step == 2) server.runCommand("execute in minecraft:the_nether run tp Guest 0 200 0");
 				if (step == 4) {
-					ctx.runOnClient(mc -> LunarSignal.deafen());
+					ctx.runOnClient(mc -> EclipseSignal.deafen());
 					server.runCommand("execute in minecraft:overworld run tp Guest 0.5 -60 4.5");
 					ctx.waitTicks(60);
 				}
@@ -97,7 +97,7 @@ final class DuoTest {
 				write("go" + step);
 				await("joined" + step);
 				int took = measure("Guest", worn(false, step));
-				boolean moon = ctx.computeOnClient(mc -> LunarTag.has(id("Guest"))), sight = ctx.computeOnClient(mc -> mc.level.getPlayerByUUID(id("Guest")) != null);
+				boolean moon = ctx.computeOnClient(mc -> EclipseTag.has(id("Guest"))), sight = ctx.computeOnClient(mc -> mc.level.getPlayerByUUID(id("Guest")) != null);
 				System.out.println("PACK duo host, guest " + STEPS[now] + ": saw guest after " + took + " ticks, moon " + moon + ", in sight " + sight);
 				ok &= took >= 0 && moon && sight == (step == 4);
 				await("seen" + step);
@@ -132,13 +132,13 @@ final class DuoTest {
 			await("go" + step);
 			if (step == 3) leave();
 			ctx.runOnClient(mc -> {
-				if (now == 4) LunarSignal.deafen();
+				if (now == 4) EclipseSignal.deafen();
 				Config.cosmetics(worn(false, now));
 			});
 			if (step == 0 || step == 3) join();
 			write("joined" + step);
 			int took = measure("Player0", worn(true, step));
-			boolean moon = ctx.computeOnClient(mc -> LunarTag.has(id("Player0")));
+			boolean moon = ctx.computeOnClient(mc -> EclipseTag.has(id("Player0")));
 			System.out.println("PACK duo guest " + STEPS[step] + ": saw host after " + took + " ticks, moon " + moon);
 			ok &= took >= 0 && moon;
 			write("seen" + step);

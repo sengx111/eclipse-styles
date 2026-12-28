@@ -27,6 +27,6 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer<Avatar, A
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void texturestyles$dress(Avatar avatar, AvatarRenderState state, float delta, CallbackInfo ci) {
 		Cosmetics.dress(state, Cosmetics.of(avatar));
-		if (state.nameTag != null && avatar instanceof net.minecraft.world.entity.player.Player && dev.texturestyles.LunarTag.has(avatar.getUUID())) state.nameTag = dev.texturestyles.LunarTag.decorate(state.nameTag);
+		if (state.nameTag != null && avatar instanceof net.minecraft.world.entity.player.Player && dev.texturestyles.EclipseTag.has(avatar.getUUID())) state.nameTag = dev.texturestyles.EclipseTag.decorate(state.nameTag);
 	}
 }

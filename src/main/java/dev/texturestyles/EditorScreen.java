@@ -78,6 +78,7 @@ public class EditorScreen extends UiScreen {
 		boolean own = source.effect() == Style.Effect.IMAGES;
 		name.text = own ? source.name().getString() : Styles.cleanName(tr("editor.default", source.name()).getString());
 		for (Tex tex : target.textures) {
+			if (tex.extra()) continue;
 			Original o = TextureSwapper.base(tex, source);
 			if (o == null) continue;
 			Img styled = new Img(o.img().w(), o.img().h(), Recolor.apply(tex, o, source, Config.of(target).strength, 1, 0, Config.of(target).filter, Config.of(target).eyesOnly));
@@ -137,7 +138,7 @@ public class EditorScreen extends UiScreen {
 		int[] px = render(l, true);
 		int lw = l.base.w();
 		if (canvas == null || canvas.getPixels().getWidth() != lw || canvas.getPixels().getHeight() != l.frameH) {
-			canvas = new DynamicTexture(() -> "Lunar styles editor", lw, l.frameH, false);
+			canvas = new DynamicTexture(() -> "Eclipse Styles editor", lw, l.frameH, false);
 			minecraft.getTextureManager().register(canvasId, canvas);
 		}
 		NativeImage img = canvas.getPixels();
@@ -150,7 +151,7 @@ public class EditorScreen extends UiScreen {
 		for (int i = 0; i < faces.length; i++) {
 			for (Layer f : layers) if (f.tex == target.textures.get(faces[i])) {
 				int[] face = render(f, true);
-				Recolor.grass(f.tex, face);
+				Recolor.grass(f.tex, face, GrassColors.preview(source));
 				images[i] = new Img(f.base.w(), f.frameH, face);
 			}
 		}
@@ -267,6 +268,10 @@ public class EditorScreen extends UiScreen {
 	private void save() {
 		Map<String, Img> images = new HashMap<>();
 		for (Layer l : layers) images.put(l.tex.file(), new Img(l.base.w(), l.base.h(), render(l, false)));
+		for (Tex tex : target.textures) {
+			Img extra = tex.extra() ? source.images().get(tex.file()) : null;
+			if (extra != null) images.put(tex.file(), extra);
+		}
 		try {
 			// Saving an own style under its old name updates it, everything else becomes a new style.
 			boolean same = source.id().equals("own/" + Styles.cleanName(name.text));

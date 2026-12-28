@@ -178,7 +178,7 @@ abstract class UiScreen extends Screen {
 
 	/** Name of the mod above the window. */
 	private void banner(GuiGraphics g) {
-		Component name = Component.literal("Lunar styles").withStyle(s -> s.withFont(Fonts.VANILLA)), by = Component.literal("by sengx & zynkk_").withStyle(s -> s.withFont(Fonts.VANILLA));
+		Component name = Component.literal("Eclipse Styles").withStyle(s -> s.withFont(Fonts.VANILLA)), by = Component.literal("by sengx & zynkk_").withStyle(s -> s.withFont(Fonts.VANILLA));
 		g.pose().pushMatrix();
 		g.pose().translate(x + w / 2F, y - TITLE + 2);
 		g.pose().scale(2, 2);
@@ -389,7 +389,7 @@ abstract class UiScreen extends Screen {
 				org.lwjgl.PointerBuffer filter = stack.mallocPointer(patterns.length);
 				for (String p : patterns) filter.put(stack.UTF8(p));
 				filter.flip();
-				result = org.lwjgl.util.tinyfd.TinyFileDialogs.tinyfd_openFileDialog("Lunar styles", start.toAbsolutePath() + java.io.File.separator, filter, what, false);
+				result = org.lwjgl.util.tinyfd.TinyFileDialogs.tinyfd_openFileDialog("Eclipse Styles", start.toAbsolutePath() + java.io.File.separator, filter, what, false);
 			} catch (Throwable e) {
 				TextureStyles.LOG.warn("Could not open the file dialog", e);
 			}
@@ -398,7 +398,7 @@ abstract class UiScreen extends Screen {
 				choosing = false;
 				if (file != null && minecraft.screen == this) chosen.accept(java.nio.file.Path.of(file));
 			});
-		}, "Lunar styles file dialog");
+		}, "Eclipse Styles file dialog");
 		thread.setDaemon(true);
 		thread.start();
 	}

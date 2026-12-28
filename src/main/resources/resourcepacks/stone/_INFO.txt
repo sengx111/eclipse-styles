@@ -2,5 +2,13 @@ Lege hier Packs fuer "stone" hinein (.zip, Ordner oder .png).
 
 Diese Dateien werden aus assets/minecraft/ gelesen:
   textures/block/stone.png
+  textures/block/coal_ore.png
+  textures/block/iron_ore.png
+  textures/block/copper_ore.png
+  textures/block/gold_ore.png
+  textures/block/redstone_ore.png
+  textures/block/emerald_ore.png
+  textures/block/lapis_ore.png
+  textures/block/diamond_ore.png
 
 Models aus dem Pack (items, models, blockstates) werden mitgenommen.

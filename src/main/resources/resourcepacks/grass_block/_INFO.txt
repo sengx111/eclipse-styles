@@ -4,6 +4,6 @@ Diese Dateien werden aus assets/minecraft/ gelesen:
   textures/block/grass_block_top.png
   textures/block/grass_block_side.png
   textures/block/grass_block_side_overlay.png
-  textures/block/grass_block_snow.png
+  textures/colormap/grass.png
 
 Models aus dem Pack (items, models, blockstates) werden mitgenommen.

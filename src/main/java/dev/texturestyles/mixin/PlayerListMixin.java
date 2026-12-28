@@ -2,7 +2,7 @@ package dev.texturestyles.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import dev.texturestyles.LunarTag;
+import dev.texturestyles.EclipseTag;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class PlayerListMixin {
 	@ModifyReturnValue(method = "getNameForDisplay", at = @At("RETURN"))
 	private Component texturestyles$moon(Component name, @Local(argsOnly = true) PlayerInfo player) {
-		return LunarTag.has(player.getProfile().id()) ? LunarTag.decorate(name) : name;
+		return EclipseTag.has(player.getProfile().id()) ? EclipseTag.decorate(name) : name;
 	}
 }

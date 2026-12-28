@@ -3,8 +3,22 @@ package dev.texturestyles;
 import net.minecraft.resources.Identifier;
 
 /** One texture that belongs to a target. {@code file} is its file name inside a custom style folder. */
-public record Tex(Kind kind, Identifier id, String file, Zone zone) {
-	public enum Kind { BLOCK, ITEM, GUI, ENTITY, SHIELD, FONT, SKY }
+public record Tex(Kind kind, Identifier id, String file, Zone zone, boolean extra) {
+	Tex(Kind kind, Identifier id, String file, Zone zone) {
+		this(kind, id, file, zone, false);
+	}
+
+	/** Only changed by packs that bring this picture. All other styles leave it as it is. */
+	Tex asExtra() {
+		return new Tex(kind, id, file, zone, true);
+	}
+
+	/** Colors of plants in the world. */
+	static Tex colormap(String name) {
+		return new Tex(Kind.COLORMAP, Identifier.withDefaultNamespace("textures/colormap/" + name + ".png"), "colormap_" + name + ".png", Zone.NONE, true);
+	}
+
+	public enum Kind { BLOCK, ITEM, GUI, ENTITY, SHIELD, FONT, SKY, COLORMAP }
 
 	/** How the pixels of a texture are divided into "frame" and "core". */
 	public enum Zone { NONE, VIVID, VIVID_OR_BRIGHT, CRYSTAL_MODEL, CRYSTAL_ITEM }
@@ -29,7 +43,7 @@ public record Tex(Kind kind, Identifier id, String file, Zone zone) {
 		return switch (kind) {
 			case BLOCK, ITEM -> "textures/" + id.getPath() + ".png";
 			case GUI -> "textures/gui/sprites/" + id.getPath() + ".png";
-			case ENTITY, FONT -> id.getPath();
+			case ENTITY, FONT, COLORMAP -> id.getPath();
 			case SHIELD -> "textures/" + id.getPath() + ".png";
 			case SKY -> ""; // packs name them freely, see Packs
 		};
@@ -60,7 +74,7 @@ public record Tex(Kind kind, Identifier id, String file, Zone zone) {
 
 	/** Belongs to a texture of the game. */
 	boolean inGame() {
-		return kind != Kind.FONT && kind != Kind.SKY;
+		return kind != Kind.FONT && kind != Kind.SKY && kind != Kind.COLORMAP;
 	}
 
 	static Tex entity(String path, String file, Zone zone) {

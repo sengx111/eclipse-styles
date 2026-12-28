@@ -44,7 +44,9 @@ public final class Config {
 
 	private static final class Data {
 		Items items = new Items();
-		boolean lunarTag = true;
+		/** Had another name in files of older versions. */
+		@com.google.gson.annotations.SerializedName(value = "eclipseTag", alternate = "lunarTag")
+		boolean eclipseTag = true;
 		/** Three bits for each slot, only in files of version 2.7.0. */
 		int cosmetics;
 		/** Four bits for each slot, only in files of version 2.8.0. */
@@ -127,8 +129,8 @@ public final class Config {
 	}
 
 	/** Shows other players that this one uses the mod. */
-	public static boolean lunarTag() { return data.lunarTag; }
-	static void lunarTag(boolean on) { data.lunarTag = on; }
+	public static boolean eclipseTag() { return data.eclipseTag; }
+	static void eclipseTag(boolean on) { data.eclipseTag = on; }
 
 	public static long cosmetics() {
 		if (data.wearing < 0) data.wearing = Cosmetics.fromOld(data.outfit >= 0 ? data.outfit : data.cosmetics & 7 | (data.cosmetics >> 3 & 7) << 4 | (data.cosmetics >> 6 & 7) << 8);
@@ -222,6 +224,7 @@ public final class Config {
 				e.favorites.removeIf(s -> s.startsWith("outline_"));
 			}
 			d.targets = new ConcurrentHashMap<>(d.targets);
+			if ("lunar".equals(d.background)) d.background = "moonlight";
 			if (d.items == null) d.items = new Items();
 			d.items.size = d.items.size == null ? new ConcurrentHashMap<>() : new ConcurrentHashMap<>(d.items.size);
 			d.items.dropSizes = d.items.dropSizes == null ? new ConcurrentHashMap<>() : new ConcurrentHashMap<>(d.items.dropSizes);

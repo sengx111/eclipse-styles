@@ -1,4 +1,4 @@
-lunar C8D4FF ring
+moonlight C8D4FF ring
 eclipse FF8A2A ring
 blood_moon FF1C30 ring
 blue_moon 3C9CFF ring

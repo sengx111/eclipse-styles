@@ -152,7 +152,7 @@ public final class Cosmetics {
 		if (a == mc.player) return Config.showOwnCosmetics() ? Config.cosmetics() : 0;
 		if (!Config.showOtherCosmetics()) return 0;
 		UUID id = a.getUUID();
-		return LunarSignal.received(id);
+		return EclipseSignal.received(id);
 	}
 
 	/** Puts cosmetics on a player that is about to be drawn. */

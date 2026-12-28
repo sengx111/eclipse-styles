@@ -109,6 +109,8 @@ public final class Packs {
 						TextureStyles.LOG.warn("Skipping broken texture {}", file);
 					}
 				}
+				// Ores alone are no style for stone, but colors alone are one for grass.
+				if (t.textures.stream().noneMatch(x -> images.containsKey(x.file()) && (!x.extra() || x.kind() == Tex.Kind.COLORMAP))) images.clear();
 				Map<String, String> models = new HashMap<>();
 				if (t.shape == Target.Shape.SHIELD) {
 					for (String model : ShieldPose.FILES) {
@@ -189,7 +191,7 @@ public final class Packs {
 			if (!fallback.canEdit()) throw new IOException("Not a picture for " + fallback.id);
 			target = fallback;
 			for (Tex tex : fallback.textures) {
-				if (!tex.wholeSheet() || tex.zone() == Tex.Zone.CRYSTAL_MODEL && img.w() == img.h() * 2) images.put(tex.file(), img);
+				if (!tex.extra() && !tex.wholeSheet() || tex.zone() == Tex.Zone.CRYSTAL_MODEL && img.w() == img.h() * 2) images.put(tex.file(), img);
 			}
 		}
 		return new Found(target, name, new Style("png/" + name, Component.literal(name), Effect.IMAGES, -1, -1, images));

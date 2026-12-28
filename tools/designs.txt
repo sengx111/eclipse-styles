@@ -9,7 +9,7 @@ moth|Luna Moth|Mondmotte|moth|crescent|plain|ring|reeds|main|06140A|1E4A2C|DCFFC
 koi|Moon Koi|Mond-Koi|koi|dot|plain|full|waves|in|04122A|10406C|FFE8DC|FF7C54|wave
 whale|Sky Whale|Himmelswal|whale|star|nebula|crescent|clouds|low|04102C|14407C|D4ECFF|5CB4FF|wave
 swan|Swan Lake|Schwanensee|swan|feather|plain|full|lake|low|0A1026|34487C|FFFFFF|B4CCFF|petals
-serpent|Lunar Serpent|Mondschlange|snake|gem|runes|ring|none|main|03120C|0C3C28|B8FFD0|2CE07C|wave
+serpent|Moon Serpent|Mondschlange|snake|gem|runes|ring|none|main|03120C|0C3C28|B8FFD0|2CE07C|wave
 dragon|Moon Dragon|Monddrache|dragon|gem|embers|full|mountains|in|140408|501018|FFD49C|FF5C2C|spikes
 spider|Spider Moon|Spinnenmond|spider|dot|web|full|none|in|08080C|2A2634|E4DCF4|A47CFF|spikes
 jelly|Jellyfish Moon|Quallenmond|jelly|dot|bubbles|crescent|waves|low|030A28|183478|C8F0FF|50D0FF|wave

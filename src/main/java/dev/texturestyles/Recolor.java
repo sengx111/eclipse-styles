@@ -49,6 +49,7 @@ public final class Recolor {
 
 	public static int[] apply(Tex tex, Original o, Style style, float strength, float brightness, float glow, int filter, boolean eyesOnly) {
 		Img img = o.img();
+		if (tex.extra() && !style.images().containsKey(tex.file())) return img.px().clone();
 		int w = img.w(), frameH = o.frameH();
 		int[] out = img.px().clone();
 		Img own = style.images().get(tex.file());
@@ -116,9 +117,13 @@ public final class Recolor {
 	}
 
 	/** Grass is gray in its picture. The game colors it in the world, the menu has to do the same. */
-	public static void grass(Tex tex, int[] px) {
+	public static void grass(Tex tex, int[] px, int color) {
 		if (!tex.id().getPath().equals("block/grass_block_top")) return;
-		for (int i = 0; i < px.length; i++) px[i] = pack(px[i] >>> 24, (px[i] >> 16 & 255) * 0x7C / 255F, (px[i] >> 8 & 255) * 0xBD / 255F, (px[i] & 255) * 0x6B / 255F);
+		for (int i = 0; i < px.length; i++) px[i] = multiply(px[i], color);
+	}
+
+	static int multiply(int c, int color) {
+		return pack(c >>> 24, (c >> 16 & 255) * (color >> 16 & 255) / 255F, (c >> 8 & 255) * (color >> 8 & 255) / 255F, (c & 255) * (color & 255) / 255F);
 	}
 
 	private static int effect(Tex tex, int c, int zone, Original o, Style style, int x, int y) {

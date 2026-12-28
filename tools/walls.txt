@@ -1,5 +1,5 @@
 # Backgrounds of the menu, same columns as designs.txt
-lunar|Lunar|Lunar|crescent|star|plain|crescent|none|none|050507|1C1D24|FFFFFF|C8D4FF|-
+moonlight|Moonlight|Mondlicht|crescent|star|plain|crescent|none|none|050507|1C1D24|FFFFFF|C8D4FF|-
 nebula|Nebula|Nebel|crescent|star|nebula|crescent|none|none|0A0318|3C1370|F0C8FF|B04CFF|-
 aurora|Aurora|Polarlicht|crescent|star|aurora|none|mountains|none|020B14|07303A|C4FFE4|2BFFA4|-
 eclipse|Eclipse|Finsternis|eclipse|star|plain|eclipse|mountains|none|060304|1E0E06|FFC25A|FF7A1A|-

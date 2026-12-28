@@ -28,13 +28,13 @@ import net.minecraft.world.entity.player.Player;
  * that way whether it was damaged by lag and repeats it then.
  *
  * <p>Servers that do not pass on the hat (older than Minecraft 1.21.4) send nothing back. There the single bit of
- * {@link LunarTag} is used: it is flipped a few times and the pauses in between are the message, each one a number from 0
+ * {@link EclipseTag} is used: it is flipped a few times and the pauses in between are the message, each one a number from 0
  * to 7. Only players nearby see it and it takes about ten seconds.
  *
  * <p>Games stutter, above all while joining. So the pauses are kept by a thread of its own and measured when the packet
  * arrives from the network, not when the game gets around to it.
  */
-public final class LunarSignal {
+public final class EclipseSignal {
 	/** Milliseconds. */
 	private static final int SHORTEST = 300, STEP = 250, SILENT = 2450, SETTLE = 2000, FORGET = 100_000;
 	private static final int HELLO = 1000, TRYING_ON = 900, OVER = 1500, ANSWER_AGAIN = 3000, ASK_AGAIN = 20_000, GONE = 60_000, MAX_ASKS = 6;
@@ -69,7 +69,7 @@ public final class LunarSignal {
 	private static Map<UUID, Long> memory;
 	private static final java.util.Set<UUID> NEAR = new java.util.HashSet<>();
 	private static final ScheduledExecutorService TIMER = Executors.newSingleThreadScheduledExecutor(r -> {
-		Thread t = new Thread(r, "Lunar styles signal");
+		Thread t = new Thread(r, "Eclipse Styles signal");
 		t.setDaemon(true);
 		return t;
 	});
@@ -91,7 +91,7 @@ public final class LunarSignal {
 	private static long nextSlow = Long.MAX_VALUE;
 	private static int stage;
 
-	private LunarSignal() {}
+	private EclipseSignal() {}
 
 	/** Packets that know when they arrived. Added by mixin. */
 	public interface Stamped {
@@ -124,7 +124,7 @@ public final class LunarSignal {
 	/** Moon of a player in sight, not disturbed by signals. */
 	static boolean moon(Player p) {
 		Track t = TRACKS.get(p.getUUID());
-		return t == null ? LunarTag.marked(p) : t.stable;
+		return t == null ? EclipseTag.marked(p) : t.stable;
 	}
 
 	private static boolean deaf;
@@ -256,7 +256,7 @@ public final class LunarSignal {
 		if (t == null || t.entity != p.getId()) {
 			t = new Track();
 			t.entity = p.getId();
-			t.level = t.stable = LunarTag.marked(p);
+			t.level = t.stable = EclipseTag.marked(p);
 			t.since = t.changed = now;
 			TRACKS.put(id, t);
 		}
@@ -276,7 +276,7 @@ public final class LunarSignal {
 	}
 
 	private static void level(Player p, Track t, long at) {
-		boolean level = LunarTag.marked(p);
+		boolean level = EclipseTag.marked(p);
 		if (level == t.level) return;
 		if (at - t.changed > SILENT) t.flips.clear();
 		t.level = level;
@@ -293,12 +293,12 @@ public final class LunarSignal {
 
 	/** False if the player does not want to be noticed at all. */
 	private static boolean audible() {
-		return Config.lunarTag() || Config.shareCosmetics();
+		return Config.eclipseTag() || Config.shareCosmetics();
 	}
 
 	private static void speak(Minecraft mc, long now) {
 		long worn = Config.shareCosmetics() ? Config.cosmetics() : 0;
-		HatCode.Message wanted = new HatCode.Message(Cosmetics.nothing(worn) ? 0 : worn, Config.lunarTag(), false);
+		HatCode.Message wanted = new HatCode.Message(Cosmetics.nothing(worn) ? 0 : worn, Config.eclipseTag(), false);
 		if (last == null) {
 			// Just joined: tell everybody and ask who is here.
 			last = wanted;
@@ -363,7 +363,7 @@ public final class LunarSignal {
 
 	private static void sendSlow(Minecraft mc, long worn) {
 		ClientPacketListener to = connection;
-		ClientInformation normal = mc.options.buildPlayerInformation(), other = LunarTag.flipped(normal);
+		ClientInformation normal = mc.options.buildPlayerInformation(), other = EclipseTag.flipped(normal);
 		int[] digits = Code.write(worn);
 		sending = true;
 		long at = 0;

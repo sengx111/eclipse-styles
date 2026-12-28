@@ -6,7 +6,7 @@ loom { accessWidenerPath = file('src/main/resources/texturestyles.accesswidener'
 
 version = project.mod_version
 group = 'dev.texturestyles'
-base { archivesName = "lunar-styles-mc${project.minecraft_version}" }
+base { archivesName = "eclipse-styles-mc${project.minecraft_version}" }
 
 // Starts the real game, uses the menu and takes screenshots: gradlew runClientGameTest
 fabricApi {
@@ -30,6 +30,10 @@ if (System.getenv("TEXTURE_STYLES_DUO") == "guest") {
     afterEvaluate { loom.runs.named("clientGameTest") { programArgs "--username", "Guest" } }
 }
 
+// Test together with other mods: paths separated by ;
+if (System.getenv("TEXTURE_STYLES_MODS")) {
+    afterEvaluate { loom.runs.named("clientGameTest") { vmArg "-Dfabric.addMods=" + System.getenv("TEXTURE_STYLES_MODS").replace(";", File.pathSeparator) } }
+}
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }

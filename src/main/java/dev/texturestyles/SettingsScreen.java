@@ -122,7 +122,7 @@ public class SettingsScreen extends UiScreen {
 				Config.damageTint(false);
 				HitColor.set(HitColor.DEFAULT, HitColor.DEFAULT_STRENGTH);
 			}
-			case TAG -> LunarTag.set(true);
+			case TAG -> EclipseTag.set(true);
 			case COSMETICS -> {
 				Config.showOwnCosmetics(true);
 				Config.showOtherCosmetics(true);
@@ -390,11 +390,11 @@ public class SettingsScreen extends UiScreen {
 	}
 
 	private int tag(GuiGraphics g, int left, int room, int cy) {
-		option(g, "settings.tag.display", left, cy, room, Config.lunarTag(), () -> LunarTag.set(!Config.lunarTag()));
+		option(g, "settings.tag.display", left, cy, room, Config.eclipseTag(), () -> EclipseTag.set(!Config.eclipseTag()));
 		cy += 42;
 		if (minecraft.player != null) {
 			net.minecraft.network.chat.Component name = net.minecraft.network.chat.Component.literal(minecraft.player.getGameProfile().name());
-			if (Config.lunarTag()) name = LunarTag.decorate(name);
+			if (Config.eclipseTag()) name = EclipseTag.decorate(name);
 			int tw = font.width(name) + 12;
 			Shapes.box(g, left, cy, tw, 15, 3, 0xA0000000);
 			g.drawString(font, name, left + 6, cy + 4, WHITE);

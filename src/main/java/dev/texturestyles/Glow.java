@@ -67,12 +67,12 @@ public final class Glow {
 		});
 	}
 
-	/** Lets shader packs treat the halo like lightning. Without this Iris may skip it while shaders are on. */
+	/** Tells Iris how to draw the halo: plain colored shapes without a texture. Without this Iris may skip it while shaders are on. */
 	private static void tellIris() {
 		try {
 			Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi"), program = Class.forName("net.irisshaders.iris.api.v0.IrisProgram");
-			Object lightning = program.getField("LIGHTNING").get(null);
-			api.getMethod("assignPipeline", RenderPipeline.class, program).invoke(api.getMethod("getInstance").invoke(null), PIPELINE, lightning);
+			Object basic = program.getField("BASIC").get(null);
+			api.getMethod("assignPipeline", RenderPipeline.class, program).invoke(api.getMethod("getInstance").invoke(null), PIPELINE, basic);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			TextureStyles.LOG.info("Iris has no pipeline API, glow may be missing with shaders");
 		}

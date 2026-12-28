@@ -1,4 +1,4 @@
-Lunar styles - eigene Packs in der Mod
+Eclipse Styles - eigene Packs in der Mod
 
 Jede Textur hat hier einen eigenen Ordner, zum Beispiel end_crystal, respawn_anchor oder glowstone.
 In jeden Ordner kannst du legen:
